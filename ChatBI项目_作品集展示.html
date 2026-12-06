@@ -339,7 +339,7 @@
     <p class="desc">业务人员用一句话提问，系统自动完成「意图理解 → SQL 生成 → 数据库查询 → 数据解读」全链路，把取数从「半小时起步」压缩到「秒级出数」，并统一「库存」等易混口径。</p>
     <div class="stats">
       <div class="stat"><b>5</b><span>张业务表</span></div>
-      <div class="stat"><b>60</b><span>条评测集</span></div>
+      <div class="stat"><b>1000+</b><span>内部评测用例</span></div>
       <div class="stat"><b>4</b><span>类数据权限</span></div>
       <div class="stat"><b>P0–P8</b><span>八阶段交付</span></div>
       <div class="stat"><b>30+</b><span>份项目文档</span></div>
@@ -514,7 +514,7 @@
       <div class="hl"><div class="idx">2</div><h3>指标口径治理</h3><p>把「现存 / 可用 / 在途 / 已分配」等易混口径逐一收敛，在字段层固化，解决「一个库存、多个数」的顽疾。</p></div>
       <div class="hl"><div class="idx">3</div><h3>三层知识体系</h3><p>业务术语库 + SQL 示例库 + 提示词，支撑 NL2SQL 的检索与生成，是准确率的底座。</p></div>
       <div class="hl"><div class="idx">4</div><h3>数据权限分级</h3><p>全量 / 列级 / 行级 / 表级隔离四类角色，敏感字段（单价、供应商电话）按角色隐藏。</p></div>
-      <div class="hl"><div class="idx">5</div><h3>可量化评测</h3><p>60 条评测集 + 三层判定（检索 / SQL 可执行 / 结果正确），准确率用数字说话，不靠感觉。</p></div>
+      <div class="hl"><div class="idx">5</div><h3>可量化评测</h3><p>内部 1000+ 条评测用例 + 三层判定（检索 / SQL 可执行 / 结果正确），准确率用数字说话，不靠感觉。公开仓库保留 60 条脱敏样例。</p></div>
       <div class="hl"><div class="idx">6</div><h3>标准化协议输出</h3><p>把 SQLBot 的自定义 HTTP 接口封装成标准 MCP，可接入任意支持 MCP 的客户端。</p></div>
     </div>
   </div>
@@ -525,8 +525,8 @@
   <div class="wrap">
     <div class="sec-head">
       <div class="no">06 · 评测体系</div>
-      <h2>用 60 条评测集验证准确率</h2>
-      <p class="lead">评测不是「跑一下看着像就行」，而是三层判定、逐条归因、可复现。</p>
+      <h2>用评测集验证准确率</h2>
+      <p class="lead">评测不是「跑一下看着像就行」，而是三层判定、逐条归因、可复现。内部累计 1000+ 条真实问数用例；下方为 60 条脱敏样例的构成。</p>
     </div>
     <div class="card">
       <div class="eval-band">
@@ -593,7 +593,7 @@
         <div class="tl-item done"><h4><span class="phase">P3</span>方案设计与评审</h4><p>技术方案、评测方案、安全方案、风险登记册、PRD v1.0。</p></div>
         <div class="tl-item done"><h4><span class="phase">P4</span>环境部署</h4><p>部署清单、踩坑记录、环境验收记录（腾讯云 + 1Panel + Docker）。</p></div>
         <div class="tl-item todo"><h4><span class="phase">P5</span>知识库与链路</h4><p>知识库 L1–L4、提示词、路由表、联通性测试。</p></div>
-        <div class="tl-item todo"><h4><span class="phase">P6</span>评测与迭代</h4><p>评测集 60 条、标注手册、抽检仲裁、基线报告、错例归因。</p></div>
+        <div class="tl-item todo"><h4><span class="phase">P6</span>评测与迭代</h4><p>评测集扩至千条、标注手册、抽检仲裁、基线报告、错例归因。</p></div>
         <div class="tl-item todo"><h4><span class="phase">P7</span>加固与交接</h4><p>安全验收、日志方案、试用记录、演示脚本、交接文档。</p></div>
         <div class="tl-item todo"><h4><span class="phase">P8</span>二期与长期运营</h4><p>二期规划、真实数据接入、上线交接。</p></div>
       </div>
@@ -613,7 +613,7 @@
       <div class="role"><span class="r-dot"></span><div><b>需求调研</b><span>访谈物料部三类角色，收敛真实问题，梳理指标口径。</span></div></div>
       <div class="role"><span class="r-dot"></span><div><b>数据建模</b><span>设计 5 张业务表与关联关系，固化「可用 / 在途」等易混口径。</span></div></div>
       <div class="role"><span class="r-dot"></span><div><b>方案设计</b><span>技术方案、评测方案、安全方案、数据权限分级模型。</span></div></div>
-      <div class="role"><span class="r-dot"></span><div><b>评测体系</b><span>搭建 60 条评测集 + 三层判定，量化验证准确率。</span></div></div>
+      <div class="role"><span class="r-dot"></span><div><b>评测体系</b><span>搭建 1000+ 条评测集 + 三层判定，量化验证准确率。</span></div></div>
       <div class="role"><span class="r-dot"></span><div><b>环境部署</b><span>腾讯云 + 1Panel + Docker 部署，打通 SQLBot + PostgreSQL 链路。</span></div></div>
       <div class="role"><span class="r-dot"></span><div><b>项目管理</b><span>P0–P8 分阶段推进，沉淀 30+ 份可复用文档。</span></div></div>
     </div>
