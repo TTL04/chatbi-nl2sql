@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatBI 智能取数平台</title>
+<style>
+  :root {
+    --red: #C0392B;
+    --red-dark: #A93226;
+    --red-light: #fdf2f1;
+    --bg: #f7f5f4;
+    --card: #ffffff;
+    --text: #2c2c2c;
+    --muted: #8a8a8a;
+    --border: #ece7e5;
+    --sidebar-w: 200px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== 顶部 ===== */
+  header {
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    color: #fff;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(192,57,43,.25);
+  }
+  header .logo { font-size: 22px; }
+  header h1 { font-size: 17px; font-weight: 600; letter-spacing: .5px; }
+  header .sub { font-size: 12px; opacity: .85; }
+  header .badge {
+    margin-left: auto;
+    font-size: 12px;
+    background: rgba(255,255,255,.18);
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  header .dot { width: 8px; height: 8px; border-radius: 50%; background: #5ad88a; }
+
+  /* ===== 主体布局 ===== */
+  .layout { flex: 1; display: flex; overflow: hidden; }
+
+  /* ===== 侧边栏 ===== */
+  aside {
+    width: var(--sidebar-w);
+    background: #fff;
+    border-right: 1px solid var(--border);
+    padding: 14px 10px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 4px;
+    transition: all .15s;
+  }
+  .nav-item:hover { background: var(--red-light); color: var(--red); }
+  .nav-item.active { background: var(--red); color: #fff; font-weight: 600; }
+  .nav-item .icon { font-size: 17px; width: 22px; text-align: center; }
+  aside .foot {
+    margin-top: auto;
+    padding: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    line-height: 1.6;
+  }
+
+  /* ===== 主区域 ===== */
+  main { flex: 1; overflow: hidden; position: relative; }
+  .panel { display: none; height: 100%; flex-direction: column; }
+  .panel.active { display: flex; }
+  .panel-head {
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .panel-head h2 { font-size: 16px; font-weight: 600; }
+  .panel-head .desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .panel-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+  /* ===== 问数面板 ===== */
+  .quick-bar { padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .quick-bar .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .quick-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quick-tag {
+    font-size: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    cursor: pointer;
+    background: #fff;
+    color: #555;
+    transition: all .15s;
+  }
+  .quick-tag:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+  #chat { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .msg { display: flex; flex-direction: column; max-width: 900px; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.assistant { align-self: flex-start; }
+  .bubble {
+    padding: 12px 16px;
+    border-radius: 12px;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  .msg.user .bubble { background: var(--red); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.assistant .bubble {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    width: 100%;
+  }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--red); margin: 6px 0 8px; display: flex; align-items: center; gap: 6px; }
+  .analysis { background: var(--red-light); border-left: 3px solid var(--red); padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; white-space: pre-wrap; line-height: 1.7; }
+  .sql-box { font-family: "SF Mono", Monaco, monospace; font-size: 12px; background: #f7f7f7; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; overflow-x: auto; white-space: nowrap; color: #555; }
+  .error { color: var(--red); }
+  .empty { color: var(--muted); font-size: 13px; }
+  .chart-box { width: 100%; min-height: 280px; margin-top: 6px; }
+
+  .chat-footer { padding: 14px 24px; background: #fff; border-top: 1px solid var(--border); display: flex; gap: 10px; flex-shrink: 0; }
+  #input { flex: 1; padding: 12px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; }
+  #input:focus { border-color: var(--red); }
+  #send { padding: 12px 26px; background: var(--red); color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; }
+  #send:hover { background: var(--red-dark); }
+  #send:disabled { background: #ccc; cursor: not-allowed; }
+
+  /* ===== 通用组件 ===== */
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+  th { background: var(--red-light); color: var(--red-dark); font-weight: 600; }
+  td { color: #444; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .card h3 { font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .card h3 .tag { font-size: 11px; background: var(--red-light); color: var(--red); padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .stat { background: var(--red-light); border-radius: 8px; padding: 12px; text-align: center; }
+  .stat .num { font-size: 22px; font-weight: 700; color: var(--red); }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .rel-line { font-family: "SF Mono", Monaco, monospace; font-size: 12px; padding: 5px 0; color: #555; border-bottom: 1px dashed var(--border); }
+  .rel-line:last-child { border-bottom: none; }
+  .arrow { color: var(--red); margin: 0 6px; }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #f0f0f0; color: #666; margin-left: 6px; }
+  .pill.red { background: var(--red-light); color: var(--red); }
+  .term-name { font-weight: 600; color: var(--red-dark); }
+  .term-syn { font-size: 12px; color: var(--muted); }
+  .sql-code { font-family: "SF Mono", Monaco, monospace; font-size: 11.5px; background: #f7f7f7; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; overflow-x: auto; white-space: pre; color: #555; line-height: 1.5; }
+  .btn-ask {
+    margin-top: 8px;
+    font-size: 12px;
+    padding: 5px 14px;
+    background: #fff;
+    color: var(--red);
+    border: 1px solid var(--red);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn-ask:hover { background: var(--red); color: #fff; }
+  .col-name { font-family: "SF Mono", Monaco, monospace; font-size: 12.5px; color: var(--red-dark); font-weight: 600; white-space: nowrap; }
+</style>
+<script src="/echarts.min.js"></script>
+</head>
+<body>
+  <header>
+    <span class="logo">🐾</span>
+    <h1>ChatBI 智能取数平台</h1>
+    <span class="sub">某制造企业 · 物料部</span>
+    <span class="badge"><span class="dot"></span>数据源已连接</span>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="nav-item active" data-panel="chat"><span class="icon">💬</span>智能问数</div>
+      <div class="nav-item" data-panel="data"><span class="icon">🗄️</span>数据源与表</div>
+      <div class="nav-item" data-panel="terms"><span class="icon">📖</span>业务术语库</div>
+      <div class="nav-item" data-panel="examples"><span class="icon">📝</span>SQL 示例库</div>
+      <div class="nav-item" data-panel="roles"><span class="icon">👥</span>权限与角色</div>
+      <div class="foot">
+        SQLBot 取数 · DeepSeek 分析<br>
+        演示环境 · 模拟数据
+      </div>
+    </aside>
+
+    <main>
+      <!-- 面板1：智能问数 -->
+      <section id="panel-chat" class="panel active">
+        <div class="quick-bar">
+          <div class="label">快捷提问（点击即问）</div>
+          <div class="quick-tags" id="quickTags"></div>
+        </div>
+        <div id="chat">
+          <div class="hint">问我任何问题，我会先查数据、再解读、并自动出图。试试：「各物料分类的库存金额分别是多少？」</div>
+        </div>
+        <div class="chat-footer">
+          <input id="input" type="text" placeholder="输入问题，比如：哪些物料需要补货？" />
+          <button id="send">发送</button>
+        </div>
+      </section>
+
+      <!-- 面板2：数据源与表 -->
+      <section id="panel-data" class="panel">
+        <div class="panel-head"><h2>数据源与表结构</h2><div class="desc">SQLBot 通过只读账号连库，实时查询（不搬运、不转换）</div></div>
+        <div class="panel-body" id="dataBody"></div>
+      </section>
+
+      <!-- 面板3：术语库 -->
+      <section id="panel-terms" class="panel">
+        <div class="panel-head"><h2>业务术语库</h2><div class="desc">把业务黑话翻译给模型听，让它听懂「还能用多少 = 可用库存」</div></div>
+        <div class="panel-body" id="termsBody"></div>
+      </section>
+
+      <!-- 面板4：SQL 示例 -->
+      <section id="panel-examples" class="panel">
+        <div class="panel-head"><h2>SQL 示例库</h2><div class="desc">复杂口径固化成标准答案，模型遇到类似问题「照抄」，准确率兜底</div></div>
+        <div class="panel-body" id="examplesBody"></div>
+      </section>
+
+      <!-- 面板5：权限角色 -->
+      <section id="panel-roles" class="panel">
+        <div class="panel-head"><h2>权限与角色</h2><div class="desc">「默认全开 + 做减法」：表级隔离、行级过滤、列级隐藏三种权限</div></div>
+        <div class="panel-body" id="rolesBody"></div>
+      </section>
+    </main>
+  </div>
+
+<script>
+// ============ 全局 ============
+let META = null;
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+
+// ============ 导航切换 ============
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('panel-' + item.dataset.panel).classList.add('active');
+  });
+});
+
+// ============ 元数据加载 + 渲染 ============
+fetch('/meta').then(r => r.json()).then(meta => {
+  META = meta;
+  renderQuickTags();
+  renderDataPanel();
+  renderTermsPanel();
+  renderExamplesPanel();
+  renderRolesPanel();
+}).catch(e => console.error('加载元数据失败', e));
+
+function renderQuickTags() {
+  const box = document.getElementById('quickTags');
+  box.innerHTML = '';
+  META.quick_questions.forEach(q => {
+    const t = document.createElement('span');
+    t.className = 'quick-tag';
+    t.textContent = q;
+    t.addEventListener('click', () => { ask(q); });
+    box.appendChild(t);
+  });
+}
+
+function renderDataPanel() {
+  const body = document.getElementById('dataBody');
+  const ds = META.datasource;
+  let html = '';
+  // 数据源信息
+  html += `<div class="card"><h3>数据源信息</h3>
+    <div class="grid">
+      <div class="stat"><div class="num">${ds.tables}</div><div class="lbl">业务表</div></div>
+      <div class="stat"><div class="num">${ds.rows}</div><div class="lbl">数据行</div></div>
+      <div class="stat"><div class="num">${ds.port}</div><div class="lbl">端口</div></div>
+      <div class="stat"><div class="num">只读</div><div class="lbl">账号类型</div></div>
+    </div>
+    <table style="margin-top:14px">
+      <tr><th style="width:120px">库名</th><td>${ds.db}</td></tr>
+      <tr><th>引擎</th><td>${ds.engine}</td></tr>
+      <tr><th>主机</th><td>${ds.host}</td></tr>
+      <tr><th>账号</th><td>${ds.account}</td></tr>
+      <tr><th>说明</th><td>${ds.desc}</td></tr>
+    </table></div>`;
+  // 表关系
+  html += `<div class="card"><h3>表关系（外键）<span class="tag">多表 JOIN 靠它</span></h3>`;
+  META.relations.forEach(r => {
+    html += `<div class="rel-line">${r[0]}<span class="arrow">→</span>${r[1]}<span class="pill red">${r[2]}</span></div>`;
+  });
+  html += `</div>`;
+  // 各表结构
+  META.tables.forEach(t => {
+    html += `<div class="card"><h3>${t.name} <span class="tag">${t.title} · ${t.rows} 行</span></h3>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${t.comment}</div>
+      <table><thead><tr><th style="width:180px">字段</th><th>说明</th></tr></thead><tbody>`;
+    t.columns.forEach(c => {
+      html += `<tr><td class="col-name">${c[0]}</td><td>${c[1]}</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  });
+  body.innerHTML = html;
+}
+
+function renderTermsPanel() {
+  const body = document.getElementById('termsBody');
+  let html = `<div class="card"><table><thead><tr><th style="width:140px">术语</th><th style="width:220px">同义词</th><th>说明</th></tr></thead><tbody>`;
+  META.terms.forEach(t => {
+    html += `<tr><td class="term-name">${t.name}</td><td class="term-syn">${t.syn}</td><td>${t.desc}</td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+  body.innerHTML = html;
+}
+
+function renderExamplesPanel() {
+  const body = document.getElementById('examplesBody');
+  let html = '';
+  META.examples.forEach((e, i) => {
+    html += `<div class="card"><h3>${i + 1}. ${e.q}</h3>
+      <div class="sql-code">${e.sql}</div>
+      <button class="btn-ask" data-q="${e.q.replace(/"/g, '&quot;')}">在问数中试试这条</button></div>`;
+  });
+  body.innerHTML = html;
+  body.querySelectorAll('.btn-ask').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelector('.nav-item[data-panel="chat"]').click();
+      ask(btn.dataset.q);
+    });
+  });
+}
+
+function renderRolesPanel() {
+  const body = document.getElementById('rolesBody');
+  let html = `<div class="card"><table><thead><tr>
+    <th>角色</th><th>账号</th><th>可见表</th><th>权限</th><th>类型</th>
+  </tr></thead><tbody>`;
+  META.roles.forEach(r => {
+    html += `<tr><td class="term-name">${r.name}</td><td>${r.account}</td><td>${r.tables}</td><td>${r.perm}</td><td><span class="pill red">${r.kind}</span></td></tr>`;
+  });
+  html += `</tbody></table>
+    <div style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.8">
+    💡 <b>表级隔离</b>：从模型视野里拿走整张表（计划员看不到采购单）<br>
+    💡 <b>行级过滤</b>：自动加 WHERE 只看某些行（仓管员只看原料仓）<br>
+    💡 <b>列级隐藏</b>：藏掉敏感字段（采购员看不到成本价、供应商电话）
+    </div></div>`;
+  body.innerHTML = html;
+}
+
+// ============ 问数逻辑 ============
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function addUser(msg) {
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `<div class="bubble"></div>`;
+  div.querySelector('.bubble').textContent = msg;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addAssistant(obj) {
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  let chartBox = null, chartData = null, chartFields = null;
+
+  if (obj.error) {
+    b.innerHTML = `<div class="error">❌ ${escapeHtml(obj.error)}</div>`;
+  } else {
+    b.innerHTML = `<div class="section-title">🤖 AI 解读</div>
+      <div class="analysis">${escapeHtml(obj.analysis || '')}</div>`;
+    b.innerHTML += `<div class="section-title">📊 数据</div>`;
+    if (obj.sql) b.innerHTML += `<div class="sql-box">${escapeHtml(obj.sql)}</div>`;
+    if (obj.data && obj.data.length) {
+      const fields = obj.fields && obj.fields.length ? obj.fields : Object.keys(obj.data[0]);
+      let table = '<table><thead><tr>';
+      fields.forEach(f => table += `<th>${escapeHtml(String(f))}</th>`);
+      table += '</tr></thead><tbody>';
+      obj.data.slice(0, 20).forEach(row => {
+        table += '<tr>';
+        fields.forEach(f => table += `<td>${escapeHtml(String(row[f] == null ? '' : row[f]))}</td>`);
+        table += '</tr>';
+      });
+      if (obj.data.length > 20) table += `<tr><td colspan="${fields.length}" class="empty">…共 ${obj.data.length} 行，仅显示前 20 行</td></tr>`;
+      table += '</tbody></table>';
+      b.innerHTML += table;
+      chartBox = document.createElement('div');
+      chartBox.className = 'chart-box';
+      b.appendChild(chartBox);
+      chartData = obj.data; chartFields = fields;
+    } else {
+      b.innerHTML += `<div class="empty">（没有查到数据）</div>`;
+    }
+  }
+  div.appendChild(b);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  if (chartBox) autoChart(chartBox, chartData, chartFields);
+}
+
+async function ask(q) {
+  const question = (typeof q === 'string') ? q : input.value.trim();
+  if (!question) return;
+  if (typeof q !== 'string') { input.value = ''; }
+  addUser(question);
+  send.disabled = true;
+  send.textContent = '查询中…';
+
+  const loading = document.createElement('div');
+  loading.className = 'msg assistant';
+  loading.innerHTML = `<div class="bubble"><span class="empty">正在查数据 + 分析，请稍候…</span></div>`;
+  chat.appendChild(loading);
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const res = await fetch('/ask', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({question}) });
+    const data = await res.json();
+    loading.remove();
+    addAssistant(data);
+  } catch (e) {
+    loading.remove();
+    addAssistant({error: '请求失败：' + e.message});
+  }
+  send.disabled = false;
+  send.textContent = '发送';
+}
+
+send.addEventListener('click', () => ask());
+input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+
+// ============ 图表 ============
+function autoChart(container, data, fields) {
+  if (typeof echarts === 'undefined') return;
+  if (!data || !data.length || !fields || fields.length < 2) return;
+  const numCols = fields.filter(f => data.some(r => { const v = r[f]; return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)); }));
+  const dimCols = fields.filter(f => !numCols.includes(f));
+  if (!numCols.length || !dimCols.length) return;
+  const dim = dimCols[0], val = numCols[0];
+  const rows = data.slice(0, 30);
+  const xData = rows.map(r => String(r[dim] == null ? '' : r[dim]));
+  const yData = rows.map(r => Number(r[val]) || 0);
+  const isTime = /时间|日期|年月|月份|季度|周|week|month|year|day|date/i.test(dim);
+  const isPie = dimCols.length === 1 && numCols.length === 1 && rows.length <= 10 && /占比|比例|分布|构成|份额|百分比|率|ratio|pct|rate/i.test(val);
+  let option;
+  if (isTime) option = makeLine(xData, yData, val);
+  else if (isPie) option = makePie(xData, yData, val);
+  else option = makeBar(xData, yData, val);
+  try { const c = echarts.init(container); c.setOption(option); window.addEventListener('resize', () => c.resize()); } catch (e) {}
+}
+
+function makeBar(xData, yData, val) {
+  return { color:['#C0392B'], tooltip:{trigger:'axis'}, grid:{left:60,right:20,top:30,bottom:70},
+    xAxis:{type:'category',data:xData,axisLabel:{rotate:30,fontSize:11,color:'#666'}},
+    yAxis:{type:'value',axisLabel:{fontSize:11,color:'#888'}},
+    series:[{type:'bar',data:yData,name:val,barMaxWidth:42,itemStyle:{borderRadius:[4,4,0,0]}}] };
+}
+function makeLine(xData, yData, val) {
+  return { color:['#C0392B'], tooltip:{trigger:'axis'}, grid:{left:60,right:20,top:30,bottom:70},
+    xAxis:{type:'category',data:xData,axisLabel:{rotate:30,fontSize:11,color:'#666'},boundaryGap:false},
+    yAxis:{type:'value',axisLabel:{fontSize:11,color:'#888'}},
+    series:[{type:'line',data:yData,name:val,smooth:true,areaStyle:{opacity:0.1},lineStyle:{width:3}}] };
+}
+function makePie(xData, yData, val) {
+  return { color:['#C0392B','#E67E22','#F1C40F','#27AE60','#2980B9','#8E44AD','#D35400','#16A085','#E74C3C','#7F8C8D'],
+    tooltip:{trigger:'item',formatter:'{b}: {c} ({d}%)'}, legend:{bottom:0,textStyle:{fontSize:11}},
+    series:[{type:'pie',radius:['35%','62%'],name:val,data:xData.map((n,i)=>({name:n,value:yData[i]})),label:{fontSize:11,color:'#555'}}] };
+}
+</script>
+</body>
+</html>

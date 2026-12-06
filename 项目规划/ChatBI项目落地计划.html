@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>某制造企业 · ChatBI 内部智能取数平台 · 项目落地计划</title>
+<style>
+:root{
+  --bg:#f7f4f1;
+  --surface:#ffffff;
+  --surface-2:#fbf9f7;
+  --ink:#1b1917;
+  --ink-2:#55504b;
+  --ink-3:#8b837c;
+  --line:#e7e0d9;
+  --line-2:#f0eae4;
+  --red:#c0392b;
+  --red-2:#e04a3a;
+  --red-soft:#fdf1ef;
+  --red-line:#f3cfc9;
+  --amber:#b07a25;
+  --amber-soft:#fdf6e8;
+  --amber-line:#f0e0bd;
+  --green:#2f7358;
+  --green-soft:#eef6f1;
+  --green-line:#cfe4d9;
+  --shadow:0 1px 2px rgba(27,25,23,.04),0 12px 32px -18px rgba(27,25,23,.18);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:15px;line-height:1.78;-webkit-font-smoothing:antialiased;
+}
+::selection{background:#f6cdc7;color:#5a1a13}
+a{color:var(--red);text-decoration:none}
+
+.progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--red),#e8845c);width:0;z-index:100}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:90;backdrop-filter:saturate(160%) blur(12px);
+  background:rgba(247,244,241,.88);border-bottom:1px solid var(--line-2)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:0 28px;height:56px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;letter-spacing:.02em;white-space:nowrap}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(192,57,43,.12)}
+.brand small{color:var(--ink-3);font-weight:400;font-size:12px;letter-spacing:.06em}
+.navlinks{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--ink-3);font-size:12.5px;position:relative;padding:4px 0;white-space:nowrap;transition:color .2s}
+.navlinks a:hover{color:var(--ink)}
+.navlinks a.active{color:var(--red)}
+.navlinks a.active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1.5px;background:var(--red)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+section{padding:76px 0;border-bottom:1px solid var(--line-2)}
+section:last-of-type{border-bottom:none}
+.sec-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.sec-num{font-size:11.5px;letter-spacing:.14em;color:var(--red);font-weight:600;
+  border:1px solid var(--red-line);background:var(--red-soft);border-radius:6px;
+  padding:3px 7px;line-height:1.2;margin-top:9px;white-space:nowrap}
+.sec-title{font-size:25px;font-weight:600;letter-spacing:-.01em;line-height:1.38}
+.sec-sub{color:var(--ink-3);font-size:13.5px;margin-top:7px;max-width:780px}
+
+/* ---------- Hero ---------- */
+.hero{padding:120px 0 56px;border-bottom:1px solid var(--line-2)}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;color:var(--red);
+  background:var(--red-soft);border:1px solid var(--red-line);padding:5px 12px;border-radius:999px;margin-bottom:24px}
+.hero h1{font-size:clamp(31px,4.2vw,50px);line-height:1.2;font-weight:600;letter-spacing:-.025em;max-width:880px}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .lede{max-width:720px;color:var(--ink-2);font-size:15.5px;line-height:1.85;margin-top:22px}
+.hero .lede b{font-weight:600;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:40px}
+.fact{background:var(--surface);padding:18px 16px}
+.fact .k{font-size:10.5px;letter-spacing:.12em;color:var(--ink-3);margin-bottom:7px}
+.fact .v{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.fact .n{font-size:11.5px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+.fact .v em{font-style:normal;color:var(--red)}
+
+/* ---------- 通用块 ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow)}
+.card h3{font-size:15.5px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.card h3 .ico{width:22px;height:22px;border-radius:6px;background:var(--red-soft);color:var(--red);
+  font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.card p{font-size:13.5px;color:var(--ink-2);line-height:1.85}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mt16{margin-top:16px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+
+.tag{display:inline-block;font-size:10px;letter-spacing:.06em;padding:1px 5px;border-radius:4px;
+  vertical-align:1.5px;white-space:nowrap;font-weight:500;line-height:1.5}
+.t-m{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+.t-g{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+.t-e{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+.t-q{background:#f1eeeb;color:var(--ink-3);border:1px solid var(--line)}
+
+.callout{border-radius:12px;padding:18px 20px;font-size:13.5px;line-height:1.85;border:1px solid}
+.callout .h{font-weight:600;font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.callout.warn{background:var(--amber-soft);border-color:var(--amber-line);color:#6b4a12}
+.callout.warn .h{color:var(--amber)}
+.callout.info{background:var(--surface-2);border-color:var(--line);color:var(--ink-2)}
+.callout.info .h{color:var(--ink)}
+.callout.dark{background:#1e1b19;border-color:#1e1b19;color:#d8d2cb}
+.callout.dark .h{color:#fff}
+.callout.dark b{color:#f3b0a5}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+table.tbl th{background:var(--surface-2);text-align:left;font-weight:600;font-size:11.5px;
+  letter-spacing:.06em;color:var(--ink-3);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl td{padding:12px 14px;border-bottom:1px solid var(--line-2);vertical-align:top;line-height:1.7;color:var(--ink-2)}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl td b,table.tbl td strong{color:var(--ink);font-weight:600}
+table.tbl tr.hi td{background:var(--red-soft)}
+table.tbl td.n{white-space:nowrap;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* 流程图 */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:6px}
+.flow .step{flex:1 1 0;min-width:120px;background:var(--surface);border:1px solid var(--line);
+  border-radius:10px;padding:14px 13px;position:relative}
+.flow .step .sn{font-size:10px;letter-spacing:.1em;color:var(--red);font-weight:600;margin-bottom:5px}
+.flow .step .st{font-size:13px;font-weight:600;line-height:1.5;margin-bottom:5px}
+.flow .step .sd{font-size:11.5px;color:var(--ink-3);line-height:1.65}
+.flow .arw{flex:0 0 18px;display:flex;align-items:center;justify-content:center;color:#c9beb3;font-size:15px}
+
+/* 甘特 */
+.gantt{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 20px 16px;box-shadow:var(--shadow)}
+.g-head{display:grid;grid-template-columns:138px 1fr;gap:12px;margin-bottom:10px}
+.g-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.g-days .d{text-align:center;font-size:11px;color:var(--ink-3);line-height:1.45}
+.g-days .d b{display:block;color:var(--ink);font-size:12px;font-weight:600}
+.g-days .d.we b{color:var(--red)}
+.g-row{display:grid;grid-template-columns:138px 1fr;gap:12px;align-items:center;margin-bottom:6px}
+.g-row .lb{font-size:12px;color:var(--ink-2);line-height:1.4;padding-right:4px}
+.g-track{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.g-cell{height:26px;border-radius:5px;background:#f4f0ec}
+.g-bar{height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;color:#fff;font-weight:600;letter-spacing:.04em;background:var(--red)}
+.g-bar.b2{background:#d0664f}
+.g-bar.b3{background:#b07a25}
+.g-bar.b4{background:#8c7a6b}
+.g-bar.lite{background:var(--red-soft);color:var(--red);border:1px dashed var(--red-line);font-weight:500}
+.g-note{font-size:11.5px;color:var(--ink-3);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+
+/* 日卡 */
+.days{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  display:grid;grid-template-columns:92px 1fr 200px;gap:0;overflow:hidden}
+.day .dn{background:var(--surface-2);border-right:1px solid var(--line-2);padding:16px 12px;text-align:center}
+.day .dn .dd{font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.day .dn .dw{font-size:10.5px;color:var(--ink-3);margin-top:3px;letter-spacing:.04em}
+.day .dn .dt{font-size:11px;color:var(--red);margin-top:6px;font-weight:600}
+.day .dc{padding:15px 18px}
+.day .dc h4{font-size:14px;font-weight:600;margin-bottom:7px}
+.day .dc p{font-size:12.5px;color:var(--ink-2);line-height:1.75}
+.day .dc .kv{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.day .dc .kv span{font-size:10.5px;background:var(--surface-2);border:1px solid var(--line);
+  color:var(--ink-3);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.day .do{background:var(--red-soft);border-left:1px solid var(--red-line);padding:15px 16px}
+.day .do .lb{font-size:10px;letter-spacing:.1em;color:var(--red);font-weight:600;margin-bottom:5px}
+.day .do .tx{font-size:12px;color:#6b2a20;line-height:1.7}
+.day.gate .dn{background:#fdf3e3}
+.day.gate .dn .dt{color:var(--amber)}
+
+/* 清单 */
+.chk{list-style:none;display:grid;gap:9px}
+.chk li{display:flex;gap:10px;font-size:13px;color:var(--ink-2);line-height:1.75;align-items:flex-start}
+.chk li .bx{flex:none;width:15px;height:15px;border:1.5px solid var(--line);border-radius:4px;
+  margin-top:4px;background:var(--surface);cursor:pointer;transition:all .15s;position:relative}
+.chk li .bx.on{background:var(--red);border-color:var(--red)}
+.chk li .bx.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;
+  border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
+.chk li .tx b{color:var(--ink);font-weight:600}
+.chk li.done .tx{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line)}
+.cnt{font-size:11.5px;color:var(--ink-3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.cnt b{color:var(--red);font-size:13px}
+
+/* 结语 */
+.footer{padding:56px 0 72px;border-top:1px solid var(--line)}
+.footer .fgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:36px;align-items:start}
+.footer p{font-size:12.5px;color:var(--ink-3);line-height:1.9}
+.footer .meta{font-size:11.5px;color:var(--ink-3);line-height:2;text-align:right}
+
+/* 数字口径说明条 */
+.ruler{background:#1e1b19;color:#e6e0d9;border-radius:12px;padding:20px 24px;margin-top:36px}
+.ruler .h{font-size:12px;letter-spacing:.1em;color:#f3b0a5;font-weight:600;margin-bottom:12px}
+.ruler .row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ruler .it{font-size:11.5px;line-height:1.65;color:#b4aca4}
+.ruler .it b{display:block;color:#fff;font-size:12.5px;margin-bottom:3px}
+
+@media (max-width:900px){
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .grid3,.grid4,.grid2{grid-template-columns:1fr}
+  .ruler .row{grid-template-columns:1fr 1fr}
+  .day{grid-template-columns:1fr}
+  .day .dn{display:flex;align-items:center;gap:10px;text-align:left;border-right:none;border-bottom:1px solid var(--line-2);padding:11px 16px}
+  .day .dn .dw,.day .dn .dt{margin-top:0}
+  .day .do{border-left:none;border-top:1px solid var(--red-line)}
+  .footer .fgrid{grid-template-columns:1fr}
+  .footer .meta{text-align:left}
+  .g-row{grid-template-columns:80px 1fr}
+  .g-head{grid-template-columns:80px 1fr}
+  .g-row .lb{font-size:11px}
+  .navlinks{display:none}
+}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  .topbar,.progress{display:none}
+  section{padding:22px 0;break-inside:avoid}
+  .card,.gantt,.tbl-wrap{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="dot"></span>某制造企业 · ChatBI<small>项目落地计划</small></div>
+    <nav class="navlinks" id="nav">
+      <a href="#s1">速览</a>
+      <a href="#s2">现状</a>
+      <a href="#s3">角色</a>
+      <a href="#s4">范围</a>
+      <a href="#s5">方案</a>
+      <a href="#s6">7天</a>
+      <a href="#s7">安全</a>
+      <a href="#s8">验收</a>
+      <a href="#s9">测算</a>
+      <a href="#s10">风险</a>
+      <a href="#s11">待确认</a>
+      <a href="#s12">决策</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<div class="hero wrap">
+  <div class="kicker">某制造企业 · 物料部 · 内部智能取数</div>
+  <h1>让物料部的 6 个人，<br>自己问出他们<em>每天都要问的那个数</em></h1>
+  <p class="lede">
+    这不是一个"AI 报表"项目。物料部每天要回答的其实是同一批问题——这个型号还能撑几天、这批料压了多久、在途还有多少。
+    今天这些答案要靠 <b>Navicat 跑查询 → 导出几张表 → Excel 拼算</b>，一次半小时起步；换个口径就得找人，快则半天。
+    本计划用 <b>7 天</b>把它做成一个浏览器打开就能问的内部工具，<b>只读、只查、不写入</b>，让业务方一句话拿到数。
+  </p>
+
+  <div class="facts">
+    <div class="fact">
+      <div class="k">服务对象</div>
+      <div class="v">物料部 <em>6</em> 人</div>
+      <div class="n">计划 · 采购 · 仓管</div>
+    </div>
+    <div class="fact">
+      <div class="k">数据范围</div>
+      <div class="v"><em>6</em> 张表</div>
+      <div class="n">只读，不写回业务系统</div>
+    </div>
+    <div class="fact">
+      <div class="k">周期</div>
+      <div class="v">7 天</div>
+      <div class="n">11/18 – 11/24（含周末）</div>
+    </div>
+    <div class="fact">
+      <div class="k">D7 交付</div>
+      <div class="v">能演示 + 真在用</div>
+      <div class="n">≥3 人独立问出数</div>
+    </div>
+    <div class="fact">
+      <div class="k">验收依据</div>
+      <div class="v">30 条评测集</div>
+      <div class="n">实测值，不预设结论</div>
+    </div>
+  </div>
+
+  <div class="ruler">
+    <div class="h">本页数字的三种口径（阅读前请先看这一条）</div>
+    <div class="row">
+      <div class="it"><b><span class="tag t-m">实测</span> 已发生的事实</b>有日志、有记录、可追溯；被追问时需要能掏出证据。</div>
+      <div class="it"><b><span class="tag t-g">目标</span> 本期要达成的线</b>写在验收标准里，D5/D7 用评测集去验证达成或未达成。</div>
+      <div class="it"><b><span class="tag t-e">估算</span> 带假设的推算</b>必须同时写出假设条件；假设不成立，数字作废重算。</div>
+      <div class="it"><b><span class="tag t-q">待确认</span> 还没定的事</b>集中列在第 11 节，不在这份计划里假装已经确定。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 01 速览 ============ -->
+<section id="s1" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div>
+      <div class="sec-title">一页看懂：这个项目到底在做什么</div>
+      <div class="sec-sub">给老板、给物料部、给软件部看的是同一页——只讲清楚四件事：给谁、解决什么、交什么、怎么算成。</div>
+    </div>
+  </div>
+
+  <div class="grid4">
+    <div class="card">
+      <h3><span class="ico">谁</span>给谁用</h3>
+      <p>物料部门的计划、采购、仓管，共 <b>6 名常用同事</b>。不是给分析师用的，是给"不会写 SQL、但每天必须拿到数"的人用的。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">痛</span>解决什么</h3>
+      <p>把"找人、等排期、拼 Excel"换成"自己问一句"。同一条口径只定义一次，采购和仓库不再各算一个数。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">交</span>交付什么</h3>
+      <p>一个部署在公司内部服务器、浏览器直接登录的查询页面。含四层知识库、30 条评测集、一份口径清单。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">成</span>怎么算成</h3>
+      <p>三条线同时达标才算成：<b>能用</b>（≥3 人独立上手）、<b>准</b>（评测集实测达标）、<b>安全</b>（只读、越权全拦）。</p>
+    </div>
+  </div>
+
+  <div class="callout dark mt24">
+    <div class="h">先立一条规矩：这个项目从今天起，所有数字都必须是能被追溯的</div>
+    过去这个项目在不同版本的材料里出现过几组互相打架的数字（评测集"30 余条"与"数千条"、口径"10 余条"与"20 余条"）。
+    本期做法很简单：<b>凡是写进汇报的数字，必须标注来源和实测日期</b>；没测过的就写"目标"，不写"成果"。
+    这样做的成本是多记一个日期，收益是任何一次追问都能答得上来。
+  </div>
+</section>
+
+<!-- ============ 02 现状 ============ -->
+<section id="s2" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div>
+      <div class="sec-title">现状：那半小时是怎么被耗掉的</div>
+      <div class="sec-sub">先把今天的真实动作画出来，才知道工具该插在哪一步。这一段是后面所有设计的依据。</div>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin-bottom:14px;color:var(--ink-3);letter-spacing:.04em">今天的取数链路（一次约 30 分钟）</h3>
+  <div class="flow">
+    <div class="step"><div class="sn">STEP 1</div><div class="st">想起要个数</div><div class="sd">"这个型号还能撑几天"——问题很具体，但不知道该查哪张表</div></div>
+    <div class="arw">›</div>
+    <div class="step"><div class="sn">STEP 2</div><div class="st">找现成查询</div><div class="sd">打开 Navicat，翻历史 SQL，改条件</div></div>
+    <div class="arw">›</div>
+    <div class="step"><div class="sn">STEP 3</div><div class="st">导出多张表</div><div class="sd">库存、采购、BOM 各导一份</div></div>
+    <div class="arw">›</div>
+    <div class="step"><div class="sn">STEP 4</div><div class="st">Excel 拼算</div><div class="sd">VLOOKUP、加减、对不上再回头查</div></div>
+    <div class="arw">›</div>
+    <div class="step"><div class="sn">STEP 5</div><div class="st">换个口径重来</div><div class="sd">领导改个条件，回到 STEP 2</div></div>
+  </div>
+
+  <div class="grid2 mt24">
+    <div class="card">
+      <h3><span class="ico">1</span>工具链割裂</h3>
+      <p>Navicat 跑查询 → 导出多表 → Excel 拼算。<b>一次半小时起步</b>，且每次都要重做一遍，做完就散在本地文件里，没人能复用。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">2</span>门槛与排队</h3>
+      <p>业务方不会写 SQL，换口径、加条件只能找人。<b>快则半天、慢则次日</b>；软件部也被临时取数反复打断，形成双向损耗。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">3</span>口径不一致</h3>
+      <p>同一个"库存"，采购按在途后计、仓库按现存计，<b>能算出两个数</b>。开会时争的不是数据对不对，是"你这个库存怎么算的"。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">4</span>交付形态错位</h3>
+      <p>业务方要的是"数"，拿到的是"报表"。报表是固定视角，问题却是临时长出来的——<b>所以报表做完还是没人看</b>。</p>
+    </div>
+  </div>
+
+  <div class="callout warn mt24">
+    <div class="h">这四个痛点里，只有第 3 个（口径）是产品问题，其余三个是效率问题</div>
+    效率问题可以用工具解决；口径问题必须靠"定义 + 责任人 + 落库"解决，工具只是承载。
+    这是本计划把 <b>D2 定口径、D3 建知识库</b>放在写代码之前的原因——如果先做界面后定口径，做出来的东西会准确地把错误答案算得很快。
+  </div>
+</section>
+
+<!-- ============ 03 角色 ============ -->
+<section id="s3" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <div>
+      <div class="sec-title">角色与分工：谁出人、谁出权限、谁拍板</div>
+      <div class="sec-sub">这类项目最常见的死法不是技术做不出来，而是"没人能给权限、没人敢定口径"。所以分工必须先写死。</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:150px">角色</th>
+          <th style="width:130px">谁</th>
+          <th>在本项目里的职责</th>
+          <th style="width:150px">必须给出的东西</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hi">
+          <td><b>项目负责人 / 产品</b></td>
+          <td>本人（AI 部门）</td>
+          <td>定范围、拆链路、写提示词与知识库、建评测集、扛交付；口径争议的<b>记录者</b>（不是裁决者）</td>
+          <td>计划、口径清单、评测集、试用纪要</td>
+        </tr>
+        <tr>
+          <td><b>口径 owner</b></td>
+          <td>物料部指定 1 人</td>
+          <td>"库存/在途/呆滞"到底怎么算，由这个人拍板。<b>这是本项目最关键的一个任命</b></td>
+          <td>20 条指标的口径确认（口头即可，需记录）</td>
+        </tr>
+        <tr>
+          <td><b>业务试用组</b></td>
+          <td>物料部 3–6 人</td>
+          <td>D2 提供真实问题清单；D7 真问 30 个问题，指出答错的地方</td>
+          <td>30 条真实问法、10 条试用反馈</td>
+        </tr>
+        <tr>
+          <td><b>数据 / 权限方</b></td>
+          <td>软件部或 IT</td>
+          <td>开只读账号、确认可查字段、明确脱敏规则；说明哪些字段绝对不能出</td>
+          <td>只读连接串 + 脱敏清单</td>
+        </tr>
+        <tr>
+          <td><b>业务 sponsor</b></td>
+          <td>直属 leader</td>
+          <td>批准范围与"不做什么"；协调跨部门；在口径争议僵住时拍一次板</td>
+          <td>范围确认、预算、口径争议裁决</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2 mt24">
+    <div class="callout info">
+      <div class="h">产品边界（要主动讲清楚，这是加分项）</div>
+      标注与抽样执行可以交给运营/外包承接；<b>口径校准与质量抽检必须留在产品侧</b>。
+      这条边界划清楚，既说明你懂分工，也避免后面"数不准"时责任模糊。
+    </div>
+    <div class="callout warn">
+      <div class="h">与软件部的边界必须书面写一次</div>
+      本项目<b>只做查询，不做写入、不改 ERP、不做数据治理</b>。软件部现有报表继续存在，ChatBI 是补充入口而非替代。
+      这句话不写下来，第 3 周就会变成"你们是不是要替掉报表系统"的会议。
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 范围 ============ -->
+<section id="s4" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <div>
+      <div class="sec-title">范围：6 张表、6 类问题，以及明确不做的 7 件事</div>
+      <div class="sec-sub">7 天能成的前提不是做得快，是范围小。"不做什么"和"做什么"一样要签字。</div>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin-bottom:14px">本期接管的 6 张表（只读）</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:52px">#</th>
+          <th style="width:130px">表</th>
+          <th>它回答什么问题</th>
+          <th style="width:230px">D2 必须摸清的字段</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="n">1</td><td><b>物料主数据</b></td><td>这个编码是什么料、单位是什么、有没有停用</td><td>物料编码、名称、规格、单位、分类、状态</td></tr>
+        <tr><td class="n">2</td><td><b>BOM</b></td><td>这个成品要用哪些料、用多少、哪个版本生效</td><td>父件、子件、用量、版本、生效/失效日期</td></tr>
+        <tr><td class="n">3</td><td><b>库存</b></td><td>现在有多少、可用多少、压在哪些库位/批次</td><td>现存、可用、冻结、批次、库位、快照日期</td></tr>
+        <tr><td class="n">4</td><td><b>采购</b></td><td>订了多少、还没交多少、什么时候到</td><td>采购单号、供应商、数量、单价、交期、未交量</td></tr>
+        <tr><td class="n">5</td><td><b>入库</b></td><td>什么时候进了多少、从哪来的</td><td>入库单、来源类型、数量、入库时间</td></tr>
+        <tr><td class="n">6</td><td><b>出库</b></td><td>谁领走了、领去干什么</td><td>出库单、领用部门、数量、出库时间</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn mt16">
+    <div class="h">待确认：原始材料写的是"6 张表"，但只列出了 5 个名字</div>
+    物料主数据、BOM、库存、采购、出入库。本计划按上表的拆法处理（<b>入库与出库分为两张</b>），
+    这是把 5 个名字凑成 6 张表最自然的方式。如果实际是"出入库流水"一张表、另有第 6 张（例如供应商主数据或安全库存参数），
+    <b>D1 必须改回来</b>——因为它直接决定知识库表结构层的写法。
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin:32px 0 14px">本期支持的 6 类提问（覆盖日常 93% 的问法）</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:56px">桶</th>
+          <th style="width:120px">类型</th>
+          <th>典型问法（物料部原话）</th>
+          <th style="width:120px">本期</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="n">A</td><td><b>存量类</b></td><td>"XX 型号现在还有多少？可用多少？"</td><td><span class="tag t-g">做</span></td></tr>
+        <tr><td class="n">B</td><td><b>周转类</b></td><td>"这批料压了多久了？哪些是呆滞？"</td><td><span class="tag t-g">做</span></td></tr>
+        <tr><td class="n">C</td><td><b>在途类</b></td><td>"在途还有多少？什么时候能到？"</td><td><span class="tag t-g">做</span></td></tr>
+        <tr><td class="n">D</td><td><b>采购类</b></td><td>"某供应商近三个月买了多少？还有多少没交？"</td><td><span class="tag t-g">做</span></td></tr>
+        <tr><td class="n">E</td><td><b>明细类</b></td><td>"这个料这个月的出入库流水给我看下"</td><td><span class="tag t-g">做</span></td></tr>
+        <tr><td class="n">F</td><td><b>归因类</b></td><td>"为什么库存对不上？""为什么这个月用量突然涨了？"</td><td><span class="tag t-q">不做</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:12.5px;color:var(--ink-3);margin-top:12px;line-height:1.8">
+    A–E 五类占日常问法的约 <span class="tag t-e">估算</span> 93%，F 类复杂归因仅约 7%（依据前期对提问记录的聚类统计）。
+    F 类不是不重要，而是它需要多表因果推断，7 天做不出来；做一半比不做更危险——它会给错答案，而错答案比没答案更贵。
+  </p>
+
+  <h3 style="font-size:14px;font-weight:600;margin:32px 0 14px">本期明确不做（这一栏比上一栏更重要）</h3>
+  <div class="grid3">
+    <div class="card"><h3><span class="ico">×</span>不写入业务系统</h3><p>不做出入库、不做采购下单、不改任何一条业务数据。只读账号在数据库层面就卡死。</p></div>
+    <div class="card"><h3><span class="ico">×</span>不做多数据源</h3><p>本期只接这一个库的 6 张表。ERP、MES、财务系统的打通留到二期，因为跨源口径统一是另一个量级的工作。</p></div>
+    <div class="card"><h3><span class="ico">×</span>不做模型微调</h3><p>知识与口径每天都在变，微调跟不上；且微调后"为什么这么答"不可溯源。走 RAG 检索（理由见第 5 节）。</p></div>
+    <div class="card"><h3><span class="ico">×</span>不做定时推送 / 订阅</h3><p>"每天早上把呆滞料发我"这类需求很真实，但它属于报表产品的形态，本期只做"你来问"。</p></div>
+    <div class="card"><h3><span class="ico">×</span>不做生产级高可用</h3><p>6 个人用的内部工具，单机部署 + 每日备份足够。上集群、做容灾会把 7 天变成 7 周。</p></div>
+    <div class="card"><h3><span class="ico">×</span>不部署本地模型</h3><p>本项目<b>全程调用 DeepSeek API</b>，没有任何本地推理服务——这是既定事实，不是取舍。因此"端云分流""端侧部署"这类表述一律不写。</p></div>
+    <div class="card"><h3><span class="ico">×</span>不做移动端 App</h3><p>浏览器响应式，手机能打开看即可，不单独开发 App。</p></div>
+  </div>
+</section>
+
+<!-- ============ 05 方案 ============ -->
+<section id="s5" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <div>
+      <div class="sec-title">方案：五环节链路 + 四层知识库</div>
+      <div class="sec-sub">技术选型不追新，只求"可控、可评测、可解释"。整个方案围绕一个问题设计：如何让模型不猜。</div>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin-bottom:14px">一次提问背后的五个环节</h3>
+  <div class="flow">
+    <div class="step"><div class="sn">01</div><div class="st">意图识别</div><div class="sd">判断问的是哪个指标、什么时间、什么维度</div></div>
+    <div class="arw">›</div>
+    <div class="step"><div class="sn">02</div><div class="st">指标语义匹配</div><div class="sd">把"呆滞料""在途"映射到标准指标与字段</div></div>
+    <div class="arw">›</div>
+    <div class="step"><div class="sn">03</div><div class="st">SQL 生成</div><div class="sd">按召回的字段与口径生成查询语句</div></div>
+    <div class="arw">›</div>
+    <div class="step"><div class="sn">04</div><div class="st">执行校验</div><div class="sd">试跑、查空结果、查异常量级</div></div>
+    <div class="arw">›</div>
+    <div class="step"><div class="sn">05</div><div class="st">反馈回流</div><div class="sd">点踩纠错 → 反哺知识库</div></div>
+  </div>
+
+  <div class="callout warn mt24">
+    <div class="h">第 04 环是这个项目最容易被省掉、也最不该省掉的一环</div>
+    SQL 跑得通 ≠ 答案是对的。一个条件写错但语法合法的查询，会稳定地返回一个错误数字，而且看起来非常可信。
+    所以执行校验要做三件事：<b>空结果要提示</b>（"没查到数据"而不是"库存为 0"）、<b>量级异常要提示</b>、<b>涉及未定义口径的字段要拒绝回答</b>。
+    这一环决定了物料部敢不敢用。
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin:36px 0 14px">四层知识库：每一层治一种病</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:130px">层</th>
+          <th>内容（企业物料场景）</th>
+          <th style="width:210px">治什么病</th>
+          <th style="width:120px">首期目标量</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>① 表结构</b></td><td>6 张表的表名、字段、类型、主键、关联关系</td><td>模型不知道这个库长什么样</td><td>6 张全量</td></tr>
+        <tr class="hi"><td><b>② 指标口径</b></td><td>库存、可用库存、在途、呆滞、周转天数、安全库存……标准定义 + 算法 + 取数字段</td><td>同名不同义（采购的"库存"和仓库的"库存"不是一回事）</td><td>20 条 <span class="tag t-g">目标</span></td></tr>
+        <tr><td><b>③ 业务术语</b></td><td>"呆滞料""在途""安全库存""批次""寄售"等黑话 → 标准字段映射</td><td>业务说人话，库里是字段名，中间差一层翻译</td><td>40 条 <span class="tag t-g">目标</span></td></tr>
+        <tr><td><b>④ 历史问答</b></td><td>已验证过的问答对（问法 + SQL + 结果），重复问题不再重复推理</td><td>同一个问题每次都要重新推一遍，既慢又不稳</td><td>30 条 <span class="tag t-g">目标</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2 mt24">
+    <div class="card">
+      <h3><span class="ico">检</span>三阶段检索：分工不是炫技</h3>
+      <p><b>BM25 管精确命中</b>——物料编码、型号这种必须一字不差的东西；<br>
+      <b>向量管语义泛化</b>——"还能撑几天"和"可用天数"说的是同一件事；<br>
+      <b>Rerank 管排序收敛</b>——把候选字段排好序再交给模型，减少它看错的机会。</p>
+      <p style="margin-top:9px">只用向量会漏掉编码这类精确匹配；只用关键词会漏掉口语化问法。两者是互补，不是备选。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">问</span>为什么不把整个 Schema 塞进 Prompt</h3>
+      <p>表多、字段多时，上下文成本高，而且模型会<b>漏看</b>——注意力被无关字段稀释。
+      RAG 的作用是把"选对表和字段"这件事从模型推理里剥离出来，变成一个<b>可检索、可审计、可评测</b>的步骤。</p>
+      <p style="margin-top:9px">这也是最该主动准备的一条追问的答案：错表错字段，是 NL2SQL 最大的错误来源。</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin:36px 0 14px">模型选型：合规 → 能力 → 成本（顺序不能换）</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th style="width:80px">排序</th><th style="width:100px">约束</th><th>落地做法</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>1 合规</b></td><td>数据不出内网</td><td>只把授权的 6 张表与必要字段发给模型；<b>完整库结构、SQL 模板留在本地</b>；敏感字段（单价、供应商）按需脱敏</td></tr>
+        <tr><td><b>2 能力</b></td><td>复杂 SQL 要能生成对</td><td>按问题长度、是否含子查询/窗口函数分档：复杂问题 → V4 强档，简单问题 → 便宜档。<b>两档都是 API，不涉及本地模型</b></td></tr>
+        <tr><td><b>3 成本</b></td><td>无本地算力</td><td>全程 DeepSeek API，按 token 计费；靠<b>模型分档</b>控成本，而不是靠本地部署省钱</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:12.5px;color:var(--ink-3);margin-top:12px;line-height:1.8">
+    这个排序的意思是：先能过审，再够用，最后才谈便宜。反过来（先省钱再考虑合规）在 B 端项目里走不通，
+    因为一旦安全评审卡住，前面所有工作都要重做。
+  </p>
+
+  <div class="callout info mt16">
+    <div class="h">口径对齐：本项目的"混合路由"指模型分档，不是端云分流</div>
+    项目全程调用 DeepSeek API，<b>没有任何本地推理服务</b>。所谓混合路由 = 简单问题走便宜档模型、复杂问题走 V4 强档，
+    <b>两档都在云侧 API 内</b>。所以对外表述里不要出现"端侧部署""端云分流"——那是另一套架构，本项目不具备条件，
+    写了会在被追问"本地跑在什么卡上"的时候卡住。
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin:32px 0 6px">路由策略表（D4 前填满，填完这张表就算把选型落地了）</h3>
+  <p style="font-size:12.5px;color:var(--ink-3);margin-bottom:14px;line-height:1.8">
+    "便宜档""强档"只是说法，真正要落到<b>具体型号 + 判定条件 + 兜底规则</b>。空着的格子就是 D4 会卡住的地方。
+  </p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:96px">档位</th>
+          <th style="width:180px">模型型号</th>
+          <th style="width:230px">判定条件（满足即走此档）</th>
+          <th>典型问题</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>便宜档</b></td><td><span class="tag t-q">待填</span></td><td>单表、无子查询、无窗口函数、问题长度 &lt; 50 字</td><td>"XX 型号还有多少库存"</td></tr>
+        <tr><td><b>强档</b></td><td><span class="tag t-q">待填</span></td><td>多表关联、含子查询 / 窗口函数、含比较或趋势、追问链条 ≥ 2 轮</td><td>"近三个月哪些料周转超过 90 天"</td></tr>
+        <tr class="hi"><td><b>兜底</b></td><td><span class="tag t-q">待填</span></td><td>便宜档结果为空 / SQL 执行报错 / 置信度低 → <b>自动重试一次强档</b>，仍失败则拒答</td><td>不在前两档判定范围内的情况</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn mt16">
+    <div class="h">兜底这一行最容易被漏掉，但它决定成本上限</div>
+    没有兜底规则，便宜档答不出来就直接返回错误——用户会认为系统坏了，而不是"这题超纲"。
+    有兜底，单次成本上升但可用性保住了。<b>建议：兜底重试率也记进模型调用日志</b>，它是判断"便宜档够不够用"的唯一依据。
+  </div>
+
+  <div class="callout info mt24">
+    <div class="h">"识别不出就不编答案"——这条要写进验收，不只是一句口号</div>
+    当检索没有召回足够可信的字段、或口径库里没有定义时，系统的正确行为是<b>明确说"这个我不知道，建议问 XX"</b>，
+    而不是给一个看起来合理的数。D5 评测集里要专门放 5 条"应该拒答"的题，用来验证它真的会拒答。
+  </div>
+</section>
+
+<!-- ============ 06 7天 ============ -->
+<section id="s6" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">06</div>
+    <div>
+      <div class="sec-title">7 天作战计划：每天都有一个能验收的产出</div>
+      <div class="sec-sub">D1 环境、D2 摸表定口径、D3 建知识库、D4 打通链路、D5 建评测集、D6 加固、D7 真试用。周末含在内。</div>
+    </div>
+  </div>
+
+  <div class="gantt">
+    <div class="g-head">
+      <div></div>
+      <div class="g-days">
+        <div class="d"><b>D1</b>11/18 三</div>
+        <div class="d"><b>D2</b>11/19 四</div>
+        <div class="d"><b>D3</b>11/20 五</div>
+        <div class="d we"><b>D4</b>11/21 六</div>
+        <div class="d we"><b>D5</b>11/22 日</div>
+        <div class="d"><b>D6</b>11/23 一</div>
+        <div class="d"><b>D7</b>11/24 二</div>
+      </div>
+    </div>
+
+    <div class="g-row">
+      <div class="lb">立项 · 权限 · 环境</div>
+      <div class="g-track">
+        <div class="g-bar" style="grid-column:1/span 1">D1</div>
+      </div>
+    </div>
+    <div class="g-row">
+      <div class="lb">6 表摸底 · 口径 v1</div>
+      <div class="g-track">
+        <div class="g-bar b2" style="grid-column:2/span 1">D2</div>
+      </div>
+    </div>
+    <div class="g-row">
+      <div class="lb">四层知识库</div>
+      <div class="g-track">
+        <div class="g-bar b2" style="grid-column:3/span 1">D3</div>
+      </div>
+    </div>
+    <div class="g-row">
+      <div class="lb">链路打通（NL2SQL）</div>
+      <div class="g-track">
+        <div class="g-bar b3" style="grid-column:4/span 1">D4</div>
+      </div>
+    </div>
+    <div class="g-row">
+      <div class="lb">评测集 30 条 · 基线</div>
+      <div class="g-track">
+        <div class="g-bar b3" style="grid-column:5/span 1">D5</div>
+      </div>
+    </div>
+    <div class="g-row">
+      <div class="lb">权限 · 脱敏 · 审计</div>
+      <div class="g-track">
+        <div class="g-bar b4" style="grid-column:6/span 1">D6</div>
+      </div>
+    </div>
+    <div class="g-row">
+      <div class="lb">物料部真试用</div>
+      <div class="g-track">
+        <div class="g-bar" style="grid-column:7/span 1">D7</div>
+      </div>
+    </div>
+    <div class="g-row">
+      <div class="lb" style="color:var(--ink-3)">文档沉淀（贯穿）</div>
+      <div class="g-track">
+        <div class="g-bar lite" style="grid-column:1/span 7">每天收工前 20 分钟写当天记录 · D7 汇总成复盘</div>
+      </div>
+    </div>
+
+    <div class="g-note">
+      日期按 <b>11/18（周三）起算</b>。D4、D5 落在周末——若不加班，整体顺延两天至 <b>11/26（周四）</b> 交付，中间不要跳步。
+      每天的"深工作"时段建议锁定在上午 9:30–11:30，把会议排到下午，否则这类需要连续推理的活会被切成碎片。
+    </div>
+  </div>
+
+  <div class="days">
+
+    <div class="day">
+      <div class="dn"><div class="dd">D1</div><div class="dw">11/18 周三</div><div class="dt">地基</div></div>
+      <div class="dc">
+        <h4>立项、拿权限、把环境跑起来</h4>
+        <p>上午跟 leader 过一遍范围与"不做什么"，拿到范围确认；下午找软件部要<b>只读账号</b>和脱敏清单；同时把服务器、PostgreSQL、SQLBot、DeepSeek API Key 配通，做到"浏览器能打开、能连上库"。</p>
+        <div class="kv"><span>范围确认单</span><span>只读连接串</span><span>环境可访问</span><span>项目看板</span></div>
+      </div>
+      <div class="do"><div class="lb">当天可验收</div><div class="tx">在浏览器里跑通一条手写 SQL 并看到结果——哪怕还没接大模型，地基算立住了。</div></div>
+    </div>
+
+    <div class="day gate">
+      <div class="dn"><div class="dd">D2</div><div class="dw">11/19 周四</div><div class="dt">关卡①</div></div>
+      <div class="dc">
+        <h4>6 张表逐个摸清 + 口径清单 v1</h4>
+        <p>逐表确认字段、主键、关联关系、数据量级、以及脏数据（空值、单位不统一、停用物料仍在算）。同时跟口径 owner 过一遍 20 条指标：<b>每条都写清"算什么、从哪取、排除什么"</b>。这一步产出的不是文档，是后面所有答案的地基。</p>
+        <div class="kv"><span>6 张表结构卡</span><span>20 条口径 v1</span><span>数据质量清单</span><span>真实问法 30 条</span></div>
+      </div>
+      <div class="do"><div class="lb">当天可验收</div><div class="tx">口径清单上每条都有 owner 的确认痕迹。<b>没有确认的口径不许进知识库</b>，否则错会被系统化放大。</div></div>
+    </div>
+
+    <div class="day">
+      <div class="dn"><div class="dd">D3</div><div class="dw">11/20 周五</div><div class="dt">知识</div></div>
+      <div class="dc">
+        <h4>四层知识库落库 + 检索跑通</h4>
+        <p>表结构层自动生成、口径层灌入 D2 的 20 条、术语层补齐 40 条黑话映射、历史问答层先放 30 条已确认的问答对。然后把 BM25 + 向量 + Rerank 三阶段接起来，验证一句"这型号还能撑几天"能不能召回"可用库存 + 日均用量"这几个字段。</p>
+        <div class="kv"><span>四层知识库</span><span>40 条术语映射</span><span>检索 Top5 命中</span></div>
+      </div>
+      <div class="do"><div class="lb">当天可验收</div><div class="tx">拿 10 条真实问法做检索测试，能召回到正确字段（哪怕还没生成 SQL）。召回不准就先修知识库，不要急着写提示词。</div></div>
+    </div>
+
+    <div class="day">
+      <div class="dn"><div class="dd">D4</div><div class="dw">11/21 周六</div><div class="dt">打通</div></div>
+      <div class="dc">
+        <h4>NL2SQL 全链路打通，问一句话出数</h4>
+        <p>写提示词模板（角色、约束、输出格式、禁写规则：只允许 SELECT）、把检索结果注入上下文、SQL 执行 + 结果表格化、加多轮追问（"那上个月呢"）。同时把"空结果"和"量级异常"两种提示先做出来。</p>
+        <div class="kv"><span>可运行的问答页</span><span>只读白名单</span><span>空结果提示</span><span>多轮追问</span></div>
+      </div>
+      <div class="do"><div class="lb">当天可验收</div><div class="tx">物料部同事过来，随便问一句 A 类问题，30 秒内出数。<b>这是 M2 里程碑</b>——从这一刻起项目才有"可演示"的资格。</div></div>
+    </div>
+
+    <div class="day gate">
+      <div class="dn"><div class="dd">D5</div><div class="dw">11/22 周日</div><div class="dt">关卡②</div></div>
+      <div class="dc">
+        <h4>建 30 条评测集，跑出第一个真实基线</h4>
+        <p>把 D2 收集的 30 条真实问法按 A–E 分桶，每条做三层标注：<b>检索是否召回、SQL 是否可执行、结果是否正确</b>。另加 5 条"应该拒答"的题。跑完记录每一个错例，按三类归因：知识缺失 / 口径错误 / 检索漏召。</p>
+        <div class="kv"><span>30 条评测集</span><span>三层标注</span><span>错例归因表</span><span>基线准确率</span></div>
+      </div>
+      <div class="do"><div class="lb">当天可验收</div><div class="tx">得到一个<b>实测数字</b>（不是估算）。这个数字就是后面所有对外表述的唯一依据，第一次跑出来大概率不好看，没关系——它是起点。</div></div>
+    </div>
+
+    <div class="day">
+      <div class="dn"><div class="dd">D6</div><div class="dw">11/23 周一</div><div class="dt">加固</div></div>
+      <div class="dc">
+        <h4>权限、脱敏、审计、性能</h4>
+        <p>三级行级权限（谁能看全部、谁只看自己仓库、谁看不到单价）、敏感字段脱敏、操作审计日志、点踩入口。同时压一下响应：6 个并发下平均响应时间、慢查询有没有超时保护。</p>
+        <div class="kv"><span>权限矩阵</span><span>脱敏规则</span><span>审计日志</span><span>响应时延</span></div>
+      </div>
+      <div class="do"><div class="lb">当天可验收</div><div class="tx">安全清单逐条打勾：越权测试 5 条全部拦截、敏感字段不出现在结果里、日志能查到"谁在什么时候问了什么"。</div></div>
+    </div>
+
+    <div class="day gate">
+      <div class="dn"><div class="dd">D7</div><div class="dw">11/24 周二</div><div class="dt">关卡③</div></div>
+      <div class="dc">
+        <h4>物料部真试用 + 定下一轮 backlog</h4>
+        <p>不演示 PPT，直接让 3–6 名同事自己上手问 30 个真问题，你在旁边只记录不帮忙。收集 10 条反馈，按"阻断使用 / 影响信任 / 体验优化"分三类，形成下一轮的 backlog。</p>
+        <div class="kv"><span>试用纪要</span><span>10 条反馈</span><span>backlog v1</span><span>复盘文档</span></div>
+      </div>
+      <div class="do"><div class="lb">当天可验收</div><div class="tx">≥3 人能<b>不看说明书</b>独立问出一次正确的数。<b>这是 M4，也是"能用"这条验收线的唯一判据。</b></div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 07 安全 ============ -->
+<section id="s7" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">07</div>
+    <div>
+      <div class="sec-title">数据与安全：四道闸 + 四类日志，缺一样都不能上线</div>
+      <div class="sec-sub">内部工具的安全问题往往不出在"被攻击"，而出在"权限开太大、日志没留、谁都能导出"。</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="ico">1</span>只读闸</h3>
+      <p>数据库层用只读账号（而不是靠提示词约束），应用层再做一次 SQL 白名单：<b>只允许 SELECT</b>，DDL/DML/多语句一律拒绝。
+      提示词是软约束，账号权限是硬约束——两层都要有，但只信硬的那层。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">2</span>行级权限闸</h3>
+      <p>仓管只看自己仓库、采购看自己负责的品类、计划看全量。这层逻辑放在<b>查询改写</b>里自动附加，不依赖用户自己填条件——不然一定有人忘。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">3</span>脱敏闸</h3>
+      <p>单价、供应商名称、合同条款等字段，按角色决定"显示 / 打码 / 不返回"。规则要由软件部书面给出，不能自己猜——猜错的后果是数据泄露。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">4</span>审计闸</h3>
+      <p>记录：谁、什么时间、问了什么、生成了什么 SQL、返回多少行。<b>日志只追加不修改</b>。这既是合规要求，也是排查"这个数为什么不对"的唯一线索。</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin:32px 0 14px">日志不是一件事，是四件事（各有各的用处，别混成一个 log 文件）</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:130px">日志类型</th>
+          <th>记什么</th>
+          <th style="width:210px">什么时候会用到</th>
+          <th style="width:96px">哪天做</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hi">
+          <td><b>审计日志</b></td>
+          <td>谁、什么时间、问了什么问题、生成了什么 SQL、返回多少行、有没有导出</td>
+          <td><b>被质疑"这个数不对"时唯一能还原现场的记录</b>；也是合规检查、数据外泄排查的依据</td>
+          <td>D6</td>
+        </tr>
+        <tr>
+          <td><b>应用日志</b></td>
+          <td>报错堆栈、接口耗时、检索召回了哪几个字段、SQL 报错原文</td>
+          <td>D5 评测卡住时，靠它分清是<b>检索没召回</b>还是<b>SQL 写错</b></td>
+          <td>D4 起</td>
+        </tr>
+        <tr>
+          <td><b>模型调用日志</b></td>
+          <td>用的哪档模型、prompt/输出 token 数、耗时、失败重试、单次花费</td>
+          <td>算成本、比较两档模型效果、决定复杂问题要不要升级到 V4</td>
+          <td>D4 起</td>
+        </tr>
+        <tr>
+          <td><b>点踩 / 纠错日志</b></td>
+          <td>用户点了踩、错在哪、原问题是什么、正确数应该是多少</td>
+          <td><b>迭代的唯一真实输入</b>。没有它，D7 之后不知道下一版该改什么</td>
+          <td style="white-space:nowrap">D6 埋点<br>D7 收集</td>
+        </tr>
+        <tr>
+          <td><b>慢查询日志</b></td>
+          <td>执行超过 2 秒的 SQL 与它的执行计划</td>
+          <td>有人抱怨"怎么这么慢"时，先看这里，不要先改模型</td>
+          <td>D6</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid3 mt16">
+    <div class="card">
+      <h3><span class="ico">现</span>用得到的时刻一</h3>
+      <p><b>D5 评测跑到一半，10 条题里有 4 条失败。</b>看应用日志发现：2 条是检索压根没召回"可用库存"字段，1 条是 SQL 引用了不存在的列，1 条是真跑通了但结果是 0。
+      前两条改知识库，第三条要人去看数据——<b>没有日志的话，这四条看起来都是"模型不行"</b>。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">现</span>用得到的时刻二</h3>
+      <p><b>上线第三天，采购说"你这库存数不对"。</b>翻审计日志：他问的是"XX 型号库存"，系统按口径算的是<b>可用库存</b>（扣了在途和冻结），他以为问的是<b>现存</b>。
+      这不是 bug，是口径歧义——但它只能靠日志还原，否则就是各说各话。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">现</span>用得到的时刻三</h3>
+      <p><b>两周后要汇报成本。</b>模型调用日志里有一周的真实 token 数与调用次数，直接算出"每问一次大约几分钱"。
+      这个数字比任何估算都硬——<b>它也是替换掉第 9 节估算值的唯一依据</b>。</p>
+    </div>
+  </div>
+
+  <div class="callout warn mt16">
+    <div class="h">两条容易踩的坑</div>
+    <b>① 日志别只在控制台打。</b>容器一重启就没了，D7 想回看前一天的现场会一无所获——要落到文件或库里，至少留 7 天。<br>
+    <b>② 审计日志里不要存明文敏感值。</b>记录"查了单价字段"可以，把返回的单价原值抄进日志等于二次泄露。
+  </div>
+
+  <div class="callout warn mt24">
+    <div class="h">模型侧的边界：只给它该看的</div>
+    发给模型的上下文里只包含<b>授权的 6 张表的必要字段</b>；完整库结构、全部 SQL 模板、其他业务表结构都留在本地。
+    这样即便 API 侧出现任何问题，泄露的上限也是"这 6 张表的字段名"，而不是整个数据库的图纸。
+  </div>
+</section>
+
+<!-- ============ 08 验收 ============ -->
+<section id="s8" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">08</div>
+    <div>
+      <div class="sec-title">验收：三条线，全部达标才算做完</div>
+      <div class="sec-sub">"做完了"不是一个感受，是三个可被第三方复核的判定。所以每条线都要有判据和验证方式。</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:96px">验收线</th>
+          <th style="width:230px">判据</th>
+          <th style="width:190px">门槛</th>
+          <th>怎么验（谁来做）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>能用</b></td>
+          <td>A–E 五类问题各至少 1 条走通；有人真的在用</td>
+          <td style="white-space:nowrap">≥3 人独立上手</td>
+          <td>D7 现场观察，不提示、不帮忙，记录是否一次成功</td>
+        </tr>
+        <tr class="hi">
+          <td><b>准不准</b></td>
+          <td>30 条评测集三层全过</td>
+          <td>
+            <div style="white-space:nowrap">检索召回 ≥90%</div>
+            <div style="white-space:nowrap">SQL 可执行 ≥90%</div>
+            <div style="white-space:nowrap">结果正确 ≥70% <span class="tag t-g">目标</span></div>
+          </td>
+          <td>D5 跑基线、D7 复跑；错例必须有归因，不能只报总数</td>
+        </tr>
+        <tr>
+          <td><b>安不安全</b></td>
+          <td>只读、越权、脱敏、审计四项</td>
+          <td>
+            <div style="white-space:nowrap">越权 5/5 拦截</div>
+            <div style="white-space:nowrap">敏感字段 0 泄露</div>
+          </td>
+          <td>D6 用 5 条越权用例实测；抽查日志能否还原一次操作</td>
+        </tr>
+        <tr>
+          <td><b>敢不敢用</b></td>
+          <td>拒答能力：不知道就说不知道</td>
+          <td style="white-space:nowrap">5 条该拒答的全拒</td>
+          <td>评测集里专设"诱饵题"，看它会不会硬编一个答案</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2 mt24">
+    <div class="card">
+      <h3><span class="ico">分</span>三个层次为什么要分开评</h3>
+      <p><b>检索层</b>没召回对字段，后面必然错，但错得"有理有据"；<br>
+      <b>可执行层</b>SQL 语法错，至少能一眼发现；<br>
+      <b>正确层</b>跑得通、但答案是错的——这是最危险的一类。</p>
+      <p style="margin-top:9px">三层分开评，才能定位问题出在知识库、提示词还是数据本身。混成一个"准确率 60%"，等于什么都没说。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">归</span>错例只归三类，不许写"其他"</h3>
+      <p><b>知识缺失</b> → 补知识库条目<br>
+      <b>口径错误</b> → 改指标定义（找 owner 确认）<br>
+      <b>检索漏召</b> → 调召回策略 / 加同义词</p>
+      <p style="margin-top:9px">三类对应三种修法。"其他"是个黑洞，写进去的错例永远不会有下文——这是判断一个团队是否真在迭代的细节。</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:600;margin:32px 0 14px">标注分工：产品不亲自标，但要交出"三件套"</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:150px">交付物</th>
+          <th>内容</th>
+          <th style="width:150px">谁产出</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hi">
+          <td><b>① 标注手册</b></td>
+          <td>三层（检索召回 / SQL 可执行 / 结果正确）各自怎么判；什么算"正确"；边界情况（结果为空、口径有歧义、数据本身缺失）怎么标；一条题目的标准填写格式</td>
+          <td>产品（1–2 页，不是长文档）</td>
+        </tr>
+        <tr>
+          <td><b>② 抽检机制</b></td>
+          <td>按 10–20% 抽样复核；<b>一致性低于阈值（如 85%）整批退回重标</b>；每批标注留标注人署名</td>
+          <td>产品定规则，执行方自检</td>
+        </tr>
+        <tr>
+          <td><b>③ 仲裁规则</b></td>
+          <td>标注人和产品判不一致的进"仲裁池"，由<b>口径 owner 拍板</b>，结论回写知识库；争议条目单独留痕</td>
+          <td>产品组织，owner 裁决</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2 mt16">
+    <div class="card">
+      <h3><span class="ico">理</span>为什么"业务方来标"是合理的，不是甩锅</h3>
+      <p>在物料场景里，<b>最好的标注人就是提问的人</b>——"这个数对不对"只有业务能判断，产品判断的是"口径对不对"。</p>
+      <p style="margin-top:9px">所以分工天然成立：<b>业务标"答案对不对"，产品定"什么算对"</b>。这句话讲清楚，比说"我一个人标了一千条"可信得多。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">险</span>两个会被追问的点，提前备好</h3>
+      <p><b>① "标注的人凭什么标对？"</b> → 答：标注人在 6 人常用组内，他们就是日常提问的人；且有标注手册 + 抽检兜底。<br>
+      <b>② "你怎么保证标注质量？"</b> → 答：抽样复核 + 一致性阈值 + 仲裁池，一致性不达标整批退回。</p>
+      <p style="margin-top:9px">只说"交给其他部门"会被认为在转移话题；把三件套说出来，才叫有分工。</p>
+    </div>
+  </div>
+
+  <div class="callout info mt24">
+    <div class="h">关于 70% 这个门槛：它是起点，不是终点</div>
+    首版 30 条里对 21 条，意味着每 5 个问题里有 1–2 个答不对。对内部工具来说这够用（因为答错能被点踩纠正），
+    但对外说"准确率 70%"时要同时说清这是<b>首批 30 条小样本</b>的实测值，不代表全量场景。
+    二期的目标是把错例归因闭环跑起来，两周推到 85%——<b>这个 85% 是目标，不是承诺</b>。
+    规模上：首批 30 条跑通后，按同一套三层标注扩到<b>千条量级</b>，那时给出的准确率才算稳定值（标注人力见第 11 节待确认）。
+  </div>
+</section>
+
+<!-- ============ 09 测算 ============ -->
+<section id="s9" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">09</div>
+    <div>
+      <div class="sec-title">提效测算：把公式摊开，别只给结论</div>
+      <div class="sec-sub">这类数字最容易被追问"怎么算的"。摊开公式、写清假设，被追问时只需要换假设，不需要改结论。</div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="h">公式</div>
+    <b>每周节省时长 = 使用人数 × 人均使用频次 × 单次节省时长</b><br>
+    单次节省 = 原耗时（约 30 分钟：导出多表 + Excel 拼算）− 新耗时（约 2 分钟：提问 + 核数）≈ <b>28 分钟 ≈ 0.47 小时</b>
+  </div>
+
+  <div class="grid2 mt16">
+    <div class="card">
+      <h3><span class="ico">A</span>情景 A · 乐观（沿用旧假设）</h3>
+      <p>假设：6 人 × 日均 2 次 × 5 个工作日<br>
+      = 60 次/周 × 0.47h ≈ <b>28 小时/周</b></p>
+      <p style="margin-top:9px;color:var(--amber)">风险：<b>"日均 2 次"目前没有依据</b>。这是最容易被问穿的一个假设——它撑不住，整组数字都要重算。</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">B</span>情景 B · 保守（更站得住）</h3>
+      <p>假设：6 人 × 每周 4 次（每周而不是每天）<br>
+      = 24 次/周 × 0.47h ≈ <b>11 小时/周</b></p>
+      <p style="margin-top:9px;color:var(--green)">这个口径更安全：即使频次估高了，量级也不会离谱。对外建议<b>先说 11–28 小时/周这个区间</b>。</p>
+    </div>
+  </div>
+
+  <div class="callout warn mt24">
+    <div class="h">一处要修正的自洽性问题</div>
+    旧稿的算法是"6 人 × 每人每天省 1 小时 × 5 天 = 30 小时/周"，其中"每天省 1 小时"隐含<b>每天约 2 次、每次 30 分钟</b>；
+    但本计划的单次节省是 28 分钟，两处口径对不上（30h 对应的是每次 30 分钟全免，而不是 28 分钟）。<br>
+    处理方式：<b>统一用 0.47 小时/次重算</b>，并且把"日均 2 次"标为待验证假设。上线第一周用审计日志统计真实调用次数，用实测值替换估算值。
+  </div>
+
+  <div class="grid3 mt24">
+    <div class="card"><h3><span class="ico">+</span>对业务方</h3><p>不用等、不用求人、口径统一。这三件事的价值大于省下来的工时。</p></div>
+    <div class="card"><h3><span class="ico">+</span>对软件部</h3><p>不再被临时取数打断。这一条最容易被低估，但它是这个项目能拿到内部支持的真实原因。</p></div>
+    <div class="card"><h3><span class="ico">+</span>对产品本身</h3><p>知识可复用：新场景接入按"表结构 → 口径 → 术语"三层直接复用，不用从零再问一遍。</p></div>
+  </div>
+</section>
+
+<!-- ============ 10 风险 ============ -->
+<section id="s10" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">10</div>
+    <div>
+      <div class="sec-title">风险：八个可能让 7 天变成 7 周的东西</div>
+      <div class="sec-sub">风险分 = 概率（1–4）× 影响（1–5）。排在前面的不是最吓人的，是最可能发生的。</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:190px">风险</th>
+          <th style="width:66px">分</th>
+          <th>具体表现</th>
+          <th style="width:230px">应对</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hi">
+          <td><b>拿不到生产库权限</b></td>
+          <td class="n">4×5=<b>20</b></td>
+          <td>审批流程走两周，或只给测试库（数据是空的、脏的，验不出真效果）</td>
+          <td>D1 就去要，且<b>同时要一份脱敏快照</b>做备选；不要等到 D4 才发现连不上</td>
+        </tr>
+        <tr class="hi">
+          <td><b>口径没人拍板</b></td>
+          <td class="n">4×5=<b>20</b></td>
+          <td>问采购和问仓库得到两个"库存"，你在中间当传话筒，每天开会对数</td>
+          <td>D1 必须指定口径 owner；<b>没 owner 就不启动 D2</b>——这是硬前置</td>
+        </tr>
+        <tr>
+          <td><b>6 张表数据质量差</b></td>
+          <td class="n">4×4=<b>16</b></td>
+          <td>单位不统一、停用物料还在算、批次字段空一半、时间字段格式混用</td>
+          <td>D2 出一份数据质量清单，脏数据<b>不猜、不补、不静默过滤</b>，列出来交给业务确认</td>
+        </tr>
+        <tr>
+          <td><b>模型编数字（幻觉）</b></td>
+          <td class="n">4×4=<b>16</b></td>
+          <td>SQL 执行报错后模型"自己算一个"；或空结果被解读成 0</td>
+          <td>禁止模型直接回答数值；<b>所有数字必须来自 SQL 执行结果</b>；空结果显式提示</td>
+        </tr>
+        <tr>
+          <td><b>7 天被会议切碎</b></td>
+          <td class="n">4×3=<b>12</b></td>
+          <td>每天只有零散的 1 小时，链路调不通，D4 一直往后拖</td>
+          <td>上午 9:30–11:30 锁死为深工作时段；会议集中下午；周末两天不排任何会</td>
+        </tr>
+        <tr>
+          <td><b>与软件部边界不清</b></td>
+          <td class="n">3×3=<b>9</b></td>
+          <td>被理解成"要替掉现有报表"，评审时被质疑重复建设</td>
+          <td>D1 书面写明：只做查询、不做写入、不做治理；定位为<b>补充入口</b></td>
+        </tr>
+        <tr>
+          <td><b>数字被追问站不住</b></td>
+          <td class="n">3×4=<b>12</b></td>
+          <td>"数千条评测集""省 30 小时"这类表述被追两轮就崩</td>
+          <td>只用第 9 节的区间口径；所有数字标来源与日期；<b>没实测过的一律说"目标"</b></td>
+        </tr>
+        <tr>
+          <td><b>试用没人来</b></td>
+          <td class="n">2×4=<b>8</b></td>
+          <td>D7 约不到人，或者来了只看不试，拿不到真实反馈</td>
+          <td>D2 就把 D7 的时间约进日历，指定 3 名具体的人，并提前给他们 5 个问题</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 11 待确认 ============ -->
+<section id="s11" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">11</div>
+    <div>
+      <div class="sec-title">待确认清单：这 16 件事没定，计划就还不能算定稿</div>
+      <div class="sec-sub">按你的要求，背景信息不足或存在冲突的地方单独列出来，不在这份计划里假装已经确定。点方框可以勾选，改完记得同步给我。</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="cnt">口径与范围类 <b id="c1">0</b> / 4</div>
+      <ul class="chk" data-group="1">
+        <li><span class="bx"></span><span class="tx"><b>6 张表到底是哪 6 张？</b>材料只列了 5 个名字（本计划默认按入库/出库拆成两张表）。若实际是"出入库流水"一张表，第 6 张是什么？</span></li>
+        <li><span class="bx"></span><span class="tx"><b>千条评测集谁来标</b>：首批 30 条自己标没问题；扩到千条量级需要 2–3 人全职几天。是运营承接、外包，还是分批慢慢标？</span></li>
+        <li><span class="bx"></span><span class="tx"><b>20 条口径 / 40 条术语是否可举例</b>：需要每个各能随口举 3 个例子，举不出就下调数字。</span></li>
+        <li><span class="bx"></span><span class="tx"><b>F 类（归因）确认不做</b>：这是主动放弃 7% 的需求，需要 leader 明确认可，避免后期被当作漏做。</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="cnt">权限与数据类 <b id="c2">0</b> / 4</div>
+      <ul class="chk" data-group="2">
+        <li><span class="bx"></span><span class="tx"><b>谁批准 6 张表的只读权限</b>：走什么流程、要几天？有没有测试库？</span></li>
+        <li><span class="bx"></span><span class="tx"><b>敏感字段清单</b>：单价、供应商、合同条款哪些要脱敏？规则由谁书面给？</span></li>
+        <li><span class="bx"></span><span class="tx"><b>行级权限的真实维度</b>：仓管按仓库分？采购按品类分？这个维度在表里有没有对应字段？</span></li>
+        <li><span class="bx"></span><span class="tx"><b>审计日志留存多久</b>：合规要求是 3 个月还是 1 年？存在哪？</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid2 mt16">
+    <div class="card">
+      <div class="cnt">表述与数字类 <b id="c3">0</b> / 4</div>
+      <ul class="chk" data-group="3">
+        <li><span class="bx"></span><span class="tx"><b>"日均 2 次"的依据</b>：这是估算还是统计得来？没有依据就用保守档 11 小时/周。</span></li>
+        <li><span class="bx"></span><span class="tx"><b>API 出网要不要走安全评审</b>：全程调 DeepSeek API 意味着数据会出内网（已限定只发 6 表必要字段），公司这边是否需要备案或评审？</span></li>
+        <li><span class="bx"></span><span class="tx"><b>项目起止时间</b>：材料里有 2026/06–08 与 2026/07–08 两个版本，需要统一。</span></li>
+        <li><span class="bx"></span><span class="tx"><b>项目归属表述</b>：本计划按"企业 AI 部门内部落地"写。若实际是课程/个人项目，第 1 页与第 3 页的角色表述都要改。</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="cnt">组织与协作类 <b id="c4">0</b> / 4</div>
+      <ul class="chk" data-group="4">
+        <li><span class="bx"></span><span class="tx"><b>口径 owner 是谁</b>：物料部指定 1 人，姓名要落到计划里。</span></li>
+        <li><span class="bx"></span><span class="tx"><b>试用组名单</b>：D7 具体哪 3–6 个人，时间是否已约。</span></li>
+        <li><span class="bx"></span><span class="tx"><b>软件部对接人</b>：开权限、给脱敏规则、后续运维谁接？</span></li>
+        <li><span class="bx"></span><span class="tx"><b>服务器与预算</b>：用哪台机器？DeepSeek API 费用谁出、额度多少？</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout warn mt24">
+    <div class="h">其中只有两条是"不确认就不能开工"的</div>
+    <b>① 口径 owner 是谁</b>；<b>② 有没有可连的库（含测试库）</b>。其余 14 条可以在 D1–D3 陆续补齐。
+    如果这两条明天上午还定不下来，7 天计划建议整体后移，而不是硬启动——硬启动的结果是 D4 才发现地基是空的。
+  </div>
+</section>
+
+<!-- ============ 12 决策 ============ -->
+<section id="s12" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">12</div>
+    <div>
+      <div class="sec-title">需要拍板的五件事</div>
+      <div class="sec-sub">这五件我自己定不了，需要您或 leader 给一句话。给完就能开工。</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:52px">#</th>
+          <th style="width:210px">要决定的事</th>
+          <th>选项与建议</th>
+          <th style="width:110px">什么时候要</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="n">1</td>
+          <td><b>认可"先做演示闭环"这个范围</b></td>
+          <td>接受"6 张表 / 5 类问题 / 只读 / 不做 F 类归因"。<span style="color:var(--green)">建议：认可。</span>范围再放大，7 天变 7 周，且第一版一定会因为不准而没人用。</td>
+          <td>D1 上午</td>
+        </tr>
+        <tr class="hi">
+          <td class="n">2</td>
+          <td><b>指定一名口径 owner</b></td>
+          <td>物料部出 1 人，负责 20 条指标的口径确认。<span style="color:var(--green)">建议：必须是能拍板的人，不能是"回去问问"的人。</span></td>
+          <td>D1 上午</td>
+        </tr>
+        <tr>
+          <td class="n">3</td>
+          <td><b>批准只读账号与脱敏规则</b></td>
+          <td>由软件部开通只读连接 + 书面给出敏感字段清单。<span style="color:var(--amber)">没有这条，D2 只能做文档，不能验数。</span></td>
+          <td>D1 下班前</td>
+        </tr>
+        <tr>
+          <td class="n">4</td>
+          <td><b>确认与软件部的边界</b></td>
+          <td>书面确认"只做查询、不做写入、不改 ERP、不替代现有报表"。<span style="color:var(--green)">建议：由 leader 在跨部门场合说一次，比你自己解释十次有效。</span></td>
+          <td>D1–D2</td>
+        </tr>
+        <tr>
+          <td class="n">5</td>
+          <td><b>批预算（很小）</b></td>
+          <td>服务器沿用内部机器；DeepSeek API 按 30 条评测 + 一周试用估算，量级在<b>百元以内</b> <span class="tag t-e">估算</span>。<span style="color:var(--green)">建议：先批一个月的额度，用完再补。</span></td>
+          <td>D1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout dark mt24">
+    <div class="h">最后一句实话</div>
+    7 天能交付的是一个<b>物料部真的愿意打开、并且能问对大部分问题的内部工具</b>，不是一个"完整的 BI 平台"。
+    它最大的价值不是那几十个小时的提效，而是<b>把"库存/在途/呆滞"这几个词第一次用文字定义清楚</b>——
+    这件事以前没人做，因为它不属于任何一个人的 KPI，但它一旦做完，后面所有人算出来的数才对得上。
+  </div>
+</section>
+
+<!-- ============ 页脚 ============ -->
+<div class="footer wrap">
+  <div class="fgrid">
+    <div>
+      <p>
+        <b style="color:var(--ink-2)">某制造企业 · ChatBI 内部智能取数平台 · 项目落地计划</b><br>
+        适用对象：某制造企业 AI 部门 / 物料部 / 软件部。执行周期 11/18 – 11/24（7 天，含周末）。<br>
+        本计划中的业务数字区分三类口径：<b>实测</b>（已发生、可追溯）、<b>目标</b>（本期要达成的验收线）、<b>估算</b>（带假设的推算）。
+        凡标 <b>待确认</b> 的事项，均为尚未取得书面确认的信息，不在本计划中作为既定条件使用。
+      </p>
+      <p style="margin-top:14px">
+        配套文档：《ChatBI 智能取数 · 7 天冲刺方案》（汇报版）·《ChatBI 知识手册 · 从零到一》（科普版）
+      </p>
+    </div>
+    <div class="meta">
+      版本 v1.0<br>
+      编制 2026-11-17<br>
+      编制人 本人<br>
+      依据 某制造企业与 ChatBI 项目信息汇总 + 项目资料
+    </div>
+  </div>
+</div>
+
+<script>
+// 进度条
+var progress = document.getElementById('progress');
+function onScroll(){
+  var h = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.width = (h > 0 ? (window.scrollY / h * 100) : 0) + '%';
+  // nav 高亮
+  var secs = document.querySelectorAll('section[id]');
+  var cur = '';
+  secs.forEach(function(s){
+    if (s.getBoundingClientRect().top <= 140) cur = s.id;
+  });
+  document.querySelectorAll('#nav a').forEach(function(a){
+    a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+  });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+window.addEventListener('load', onScroll);
+
+// 待确认清单交互
+document.querySelectorAll('.chk li').forEach(function(li){
+  li.querySelector('.bx').addEventListener('click', function(){
+    this.classList.toggle('on');
+    li.classList.toggle('done');
+    updateCounts();
+  });
+});
+function updateCounts(){
+  ['1','2','3','4'].forEach(function(g){
+    var list = document.querySelectorAll('.chk[data-group="'+g+'"] li');
+    var done = document.querySelectorAll('.chk[data-group="'+g+'"] li.done').length;
+    var el = document.getElementById('c'+g);
+    if(el) el.textContent = done;
+  });
+}
+updateCounts();
+</script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatBI 项目 · 阶段推进与产出物地图</title>
+<style>
+:root{
+  --bg:#f7f4f1; --surface:#ffffff; --surface-2:#fbf9f7;
+  --ink:#1b1917; --ink-2:#55504b; --ink-3:#8b837c;
+  --line:#e7e0d9; --line-2:#f0eae4;
+  --red:#c0392b; --red-2:#e04a3a; --red-soft:#fdf1ef; --red-line:#f3cfc9;
+  --amber:#b07a25; --amber-soft:#fdf6e8; --amber-line:#f0e0bd;
+  --green:#2f7358; --green-soft:#eef6f1; --green-line:#cfe4d9;
+  --blue:#3a6ea5; --blue-soft:#eef3f9; --blue-line:#cfdcea;
+  --shadow:0 1px 2px rgba(27,25,23,.04),0 12px 32px -18px rgba(27,25,23,.18);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:15px;line-height:1.78;-webkit-font-smoothing:antialiased}
+::selection{background:#f6cdc7;color:#5a1a13}
+a{color:var(--red);text-decoration:none}
+
+.topbar{position:sticky;top:0;left:0;right:0;z-index:90;backdrop-filter:saturate(160%) blur(12px);
+  background:rgba(247,244,241,.92);border-bottom:1px solid var(--line-2)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:0 28px;height:54px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(192,57,43,.12)}
+.brand small{color:var(--ink-3);font-weight:400;font-size:11.5px}
+.navlinks{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--ink-3);font-size:12px;padding:4px 0;white-space:nowrap;transition:color .2s}
+.navlinks a:hover{color:var(--red)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+section{padding:64px 0;border-bottom:1px solid var(--line-2)}
+section:last-of-type{border-bottom:none}
+.sec-head{margin-bottom:28px}
+.sec-kicker{font-size:11px;letter-spacing:.14em;color:var(--red);font-weight:600;
+  background:var(--red-soft);border:1px solid var(--red-line);border-radius:6px;
+  padding:2px 7px;display:inline-block;margin-bottom:12px}
+.sec-title{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.4}
+.sec-sub{color:var(--ink-3);font-size:13.5px;margin-top:8px;max-width:800px}
+
+.hero{padding:72px 0 48px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.1em;color:var(--red);
+  background:var(--red-soft);border:1px solid var(--red-line);padding:5px 12px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:clamp(28px,3.8vw,44px);line-height:1.24;font-weight:600;letter-spacing:-.025em;max-width:900px}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .lede{max-width:740px;color:var(--ink-2);font-size:15px;line-height:1.88;margin-top:20px}
+.hero .lede b{font-weight:600;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:36px}
+.fact{background:var(--surface);padding:16px 14px}
+.fact .k{font-size:10px;letter-spacing:.12em;color:var(--ink-3);margin-bottom:6px}
+.fact .v{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.fact .v em{font-style:normal;color:var(--red)}
+.fact .n{font-size:11px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+
+/* PRD 演进 */
+.prd-track{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.prd-step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;position:relative}
+.prd-step::after{content:"";position:absolute;right:-12px;top:50%;width:12px;height:1px;background:var(--line)}
+.prd-step:last-child::after{display:none}
+.prd-step .ver{font-size:15px;font-weight:600;color:var(--red);letter-spacing:.02em}
+.prd-step .when{font-size:10.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:2px}
+.prd-step .what{font-size:12.5px;color:var(--ink-2);line-height:1.7;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.prd-step .what b{color:var(--ink);font-weight:600}
+.prd-step.done{border-color:var(--green-line);background:var(--green-soft)}
+.prd-step.done .ver{color:var(--green)}
+.prd-step.now{border-color:var(--red-line);background:var(--red-soft)}
+
+/* 阶段卡 */
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.phase.current{border-color:var(--red-line)}
+.phase.done{border-color:var(--green-line)}
+.ph-head{display:flex;align-items:flex-start;gap:16px;padding:22px 24px 18px;
+  border-bottom:1px solid var(--line-2);background:var(--surface-2)}
+.ph-num{flex:none;width:44px;height:44px;border-radius:11px;background:var(--red-soft);color:var(--red);
+  border:1px solid var(--red-line);display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:600;letter-spacing:-.02em}
+.phase.done .ph-num{background:var(--green-soft);color:var(--green);border-color:var(--green-line)}
+.phase.todo .ph-num{background:#fff;color:#5f5a55;border-color:#ddd5cd}
+.ph-main{flex:1;min-width:0}
+.ph-title{font-size:17px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ph-goal{font-size:13px;color:var(--ink-2);margin-top:5px;line-height:1.7}
+.ph-goal b{color:var(--ink);font-weight:600}
+.ph-side{flex:none;text-align:right}
+.ph-prd{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;
+  background:var(--red);color:#fff;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.ph-prd.hollow{background:transparent;color:#6b6560;border:1px dashed #ddd5cd;font-weight:500}
+.ph-prd.g{background:var(--green)}
+
+.badge{font-size:10px;letter-spacing:.06em;padding:1.5px 7px;border-radius:999px;font-weight:600;white-space:nowrap}
+.b-done{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+.b-now{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+.b-todo{background:#f1eeeb;color:var(--ink-3);border:1px solid var(--line)}
+
+table.dlv{width:100%;border-collapse:collapse;font-size:12.8px}
+table.dlv th{text-align:left;font-weight:600;font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);
+  padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--line-2);white-space:nowrap}
+table.dlv td{padding:11px 24px;border-bottom:1px solid var(--line-2);vertical-align:top;line-height:1.7}
+table.dlv tr:last-child td{border-bottom:none}
+table.dlv td.name{width:250px;font-weight:600;color:var(--ink)}
+table.dlv td.name .sub{display:block;font-weight:400;font-size:11.5px;color:var(--ink-3);margin-top:1px;letter-spacing:.01em}
+table.dlv td.why{color:var(--ink-2);font-size:12.3px}
+table.dlv td.st{width:96px;text-align:right;white-space:nowrap}
+.st-done{color:var(--green);font-size:11px;font-weight:600;letter-spacing:.04em}
+.st-hold{color:var(--amber);font-size:11px;font-weight:600;letter-spacing:.04em}
+.st-todo{color:var(--ink-3);font-size:11px;letter-spacing:.04em}
+.st-ing{color:var(--blue);font-size:11px;font-weight:600;letter-spacing:.04em}
+
+.ph-gate{display:flex;align-items:flex-start;gap:10px;padding:14px 24px;background:#fdfaf6;
+  border-top:1px solid var(--line-2);font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.ph-gate .lb{flex:none;font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--amber);
+  background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:5px;padding:1px 6px;margin-top:2px}
+.ph-gate b{color:var(--ink);font-weight:600}
+
+.callout{border-radius:12px;padding:18px 20px;font-size:13.3px;line-height:1.85;border:1px solid}
+.callout .h{font-weight:600;font-size:13.3px;margin-bottom:7px}
+.callout.warn{background:var(--amber-soft);border-color:var(--amber-line);color:#6b4a12}
+.callout.warn .h{color:var(--amber)}
+.callout.info{background:var(--surface-2);border-color:var(--line);color:var(--ink-2)}
+.callout.info .h{color:var(--ink)}
+.callout.dark{background:#1e1b19;border-color:#1e1b19;color:#d8d2cb}
+.callout.dark .h{color:#fff}
+.callout.dark b{color:#f3b0a5}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mt16{margin-top:16px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+.og{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.og .t{font-size:13px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.og .t .n{font-size:10px;color:var(--red);background:var(--red-soft);border:1px solid var(--red-line);
+  border-radius:4px;padding:0 5px;font-weight:600}
+.og p{font-size:12px;color:var(--ink-2);line-height:1.72}
+
+footer{padding:40px 0 56px;color:var(--ink-3);font-size:12px;line-height:1.9;border-top:1px solid var(--line-2)}
+
+@media (max-width:760px){
+  .wrap,.topbar-in{padding:0 18px}
+  .facts{grid-template-columns:1fr 1fr}
+  .fact:last-child{grid-column:1/-1}
+  .prd-track{grid-template-columns:1fr}
+  .prd-step::after{display:none}
+  .grid2,.grid4{grid-template-columns:1fr}
+  .ph-head{flex-wrap:wrap;padding:18px 18px 14px}
+  .ph-side{width:100%;text-align:left;margin-top:2px}
+  table.dlv th,table.dlv td{padding-left:18px;padding-right:18px}
+  table.dlv td.name{width:auto}
+  table.dlv td.st{width:70px}
+  .ph-gate{padding:12px 18px;flex-wrap:wrap}
+}
+@media print{
+  body{background:#fff}
+  .topbar{display:none}
+  section{padding:24px 0;break-inside:avoid}
+  .phase{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="dot"></span>ChatBI 阶段推进<small>产出物地图</small></div>
+    <div class="navlinks">
+      <a href="#prd">PRD 四版</a>
+      <a href="#phases">八阶段</a>
+      <a href="#ongoing">贯穿产出</a>
+      <a href="#min">最小必交</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<div class="hero">
+  <span class="kicker">AI 产品经理 · 全流程交付清单</span>
+  <h1>从 P0 到 P7：这个项目里，<br>每一个阶段到底要<em>交出什么</em></h1>
+  <p class="lede">
+    这是把「一个 AI 产品经理在真实项目里会产出什么」摊开的一张地图。不是任务清单，是<strong>交付清单</strong>——
+    每一项都标了它解决什么问题、什么时候必须有、以及现在有没有。
+    <b>已交付 18 项，P0–P2 已完成，当前在 P3。</b>
+  </p>
+  <div class="facts">
+    <div class="fact"><div class="k">阶段</div><div class="v">8 个</div><div class="n">P0–P2 已完成</div></div>
+    <div class="fact"><div class="k">产出物</div><div class="v">55 项</div><div class="n">含 4 版 PRD</div></div>
+    <div class="fact"><div class="k">已交付</div><div class="v"><em>18 项</em></div><div class="n">P0 2 + P1 8 + P2 7 + P3 1</div></div>
+    <div class="fact"><div class="k">最小必交</div><div class="v">12 项</div><div class="n">少一项就交不出去</div></div>
+    <div class="fact"><div class="k">当前</div><div class="v"><em>P3</em></div><div class="n">方案评审待开</div></div>
+  </div>
+</div>
+
+<section id="prd">
+  <div class="sec-head">
+    <span class="sec-kicker">先看一条主线</span>
+    <div class="sec-title">PRD 不是一个文档，是四个版本</div>
+    <div class="sec-sub">PRD 写得早，等于把方案写死在还没验证的假设上。正确做法是分版推进：先锁范围，再验数据，最后定方案。</div>
+  </div>
+
+  <div class="prd-track">
+    <div class="prd-step done">
+      <div class="ver">v0.1</div>
+      <div class="when">P1 末 · 已完成</div>
+      <div class="what">
+        背景、用户、<b>问题清单</b>、<b>范围（做/不做）</b>、验收标准初稿。<br>
+        <span style="color:var(--ink-3)">不写：技术方案、字段、模型</span>
+      </div>
+    </div>
+    <div class="prd-step done">
+      <div class="ver">v0.2</div>
+      <div class="when">P2 末 · 已完成</div>
+      <div class="what">
+        补 <b>数据可行性</b>：6 张表、字段映射、<b>哪些需求算不出来</b>。<br>
+        <span style="color:var(--ink-3)">不写：界面、交互</span>
+      </div>
+    </div>
+    <div class="prd-step now">
+      <div class="ver">v1.0</div>
+      <div class="when">P3 评审通过 · 当前</div>
+      <div class="what">
+        完整方案：五环节、四层知识库、路由、安全、<b>效果指标 + 评测方案 + 拒答规则</b>。
+      </div>
+    </div>
+    <div class="prd-step">
+      <div class="ver">v1.x</div>
+      <div class="when">P5–P6 过程中</div>
+      <div class="what">
+        补边界情况、口径变更、错例处理规则。<b>版本号随改随升</b>，不留"最终版最终版2"。
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn mt24">
+    <div class="h">AI 产品的 PRD 比传统 PRD 多三章，少一章就没法验收</div>
+    <b>① 效果指标</b>：端到端正确率 ≥ 70%、检索召回 ≥ 90%、SQL 可执行 ≥ 90%——「能用」不是指标，数字才是。<br>
+    <b>② 评测方案</b>：30 条基线怎么来、三层怎么标、谁标、怎么抽检——没有它，准确率就是个形容词。<br>
+    <b>③ 不确定性与拒答</b>：意图识别不出说什么、结果为空说什么、置信度低怎么办——<b>AI 最危险的不是答错，是自信地答错。</b>
+  </div>
+</section>
+
+<section id="phases">
+  <div class="sec-head">
+    <span class="sec-kicker">八阶段</span>
+    <div class="sec-title">每个阶段要交出什么</div>
+    <div class="sec-sub">状态说明：<span class="st-done">已交付</span> 有文件可查 · <span class="st-hold">已具备</span> 做过但没成文 · <span class="st-todo">待产出</span> 还没动 · <span class="st-ing">持续</span> 贯穿全程</div>
+  </div>
+
+  <div class="phase done">
+    <div class="ph-head">
+      <div class="ph-num">P0</div>
+      <div class="ph-main">
+        <div class="ph-title">立项与干系人对齐 <span class="badge b-done">已完成</span></div>
+        <div class="ph-goal">目标：让所有人对「<b>为什么做、谁买单、做到什么程度算成</b>」有一致理解。这一步省掉，后面每次评审都会绕回同一个问题。</div>
+      </div>
+      <div class="ph-side"><span class="ph-prd hollow">PRD 未启动</span></div>
+    </div>
+    <table class="dlv">
+      <tr><th>产出物</th><th>它解决什么问题</th><th>状态</th></tr>
+      <tr><td class="name">项目任务书 / 一页纸立项<span class="sub">背景、目标、范围、里程碑</span></td><td class="why">没有它，项目容易被当成「某个人的兴趣」，随时被抽调去做别的</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">干系人清单 + RACI<span class="sub">谁决策、谁执行、谁被咨询、谁被告知</span></td><td class="why">口径没人拍板，是这类项目最常见的死因；RACI 就是提前把「谁拍板」写死</td><td class="st"><span class="st-done">已交付</span></td></tr>
+    </table>
+    <div class="ph-gate"><span class="lb">关卡</span><div>业务负责人点头「<b>这事值得做</b>」，并指定一名<b>口径 owner</b>。<span style="color:var(--green);font-weight:600">文档已出，待业务签字</span></div></div>
+  </div>
+
+  <div class="phase done">
+    <div class="ph-head">
+      <div class="ph-num">P1</div>
+      <div class="ph-main">
+        <div class="ph-title">业务调研与口径澄清 <span class="badge b-done">已完成</span></div>
+        <div class="ph-goal">目标：把「<b>同一个库存，三个岗位三个数</b>」这类现象全部挖出来。这一步的产出决定知识库 L2 / L3 的全部内容。</div>
+      </div>
+      <div class="ph-side"><span class="ph-prd">PRD v0.1</span></div>
+    </div>
+    <table class="dlv">
+      <tr><th>产出物</th><th>它解决什么问题</th><th>状态</th></tr>
+      <tr><td class="name">访谈纪要 + 演示计时<span class="sub">3 人 · 当场演示一遍怎么查</span></td><td class="why">提效测算的唯一原始依据。没有它，「省了 30 分钟」就是编的</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">真实问题清单（60 条）<span class="sub">按 6 类分桶，保留口语原话</span></td><td class="why">评测集的种子。问题清单不真，评测集就是自己出题自己答</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">指标口径表 v0（22 条）<span class="sub">每条都能落到字段名</span></td><td class="why">用户问「库存」，系统答哪个数，由这张表定。定错，全盘返工</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">业务术语表 v0（42 条）<span class="sub">黑话 → 字段，含同义词</span></td><td class="why">用户不会说「可用库存」，他说「还能用多少」。同义词决定检索能不能命中</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">范围建议（5 做 / 7 不做）<span class="sub">含 MoSCoW 优先级</span></td><td class="why">「不做什么」比「做什么」重要——它挡掉后期 80% 的加需求</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">数据需求清单<span class="sub">提到的表与字段，标已确认/待确认</span></td><td class="why">把「业务想要」翻译成「技术上要连什么」，P2 直接照着要</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">验收标准初稿<span class="sub">能用 / 准确 / 安全 / 可交接</span></td><td class="why">先写验收，再写方案。反过来做，方案一定超标</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">PRD v0.1<span class="sub">背景 + 用户 + 问题 + 范围 + 验收</span></td><td class="why">给业务方看的「你要的是不是这个」，还不是给开发看的</td><td class="st"><span class="st-done">已交付</span></td></tr>
+    </table>
+    <div class="ph-gate"><span class="lb">关卡</span><div>业务方确认范围（<b>没有异议</b>，不是「基本同意」）。<span style="color:var(--green);font-weight:600">文档已封版，待签字</span></div></div>
+  </div>
+
+  <div class="phase done">
+    <div class="ph-head">
+      <div class="ph-num">P2</div>
+      <div class="ph-main">
+        <div class="ph-title">数据摸底与建表 <span class="badge b-done">已完成</span></div>
+        <div class="ph-goal">目标：验证 <b>60 条问题里哪些算得出来、哪些算不出来</b>。算不出来的，要么加表，要么砍需求——现在砍最便宜。</div>
+      </div>
+      <div class="ph-side"><span class="ph-prd">PRD v0.2</span></div>
+    </div>
+    <table class="dlv">
+      <tr><th>产出物</th><th>它解决什么问题</th><th>状态</th></tr>
+      <tr><td class="name">表结构设计（6 张表）<span class="sub">字段、类型、粒度、关系</span></td><td class="why">业务语言和数据语言的唯一桥。字段设计错了，后面所有 SQL 都错</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">可算性检查表<span class="sub">逐类验证 60 条问题能否算出</span></td><td class="why">提前发现「算不出来」的需求。<b>本次已发现：库存走势因快照表算不出</b></td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">数据字典（字段级）<span class="sub">字段名、类型、含义、口径标注、空值率</span></td><td class="why">知识库 L1 的原材料。模型靠它知道「有哪些字段可用」</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">建表 DDL + 造数脚本<span class="sub">可执行 SQL，含特殊样本</span></td><td class="why">没有数据，后面全是纸上谈兵。造数要埋坑，否则评测没有区分度</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">数据质量报告<span class="sub">空值率、异常值、负库存、重复</span></td><td class="why">脏数据导致的答错，会被误判成「模型不行」，白改半天提示词</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">字段映射表<span class="sub">模拟表 → 真实业务库</span></td><td class="why">交接时最有用的一张表。真实接入靠它，预计省 1 天</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">PRD v0.2<span class="sub">补数据可行性章节</span></td><td class="why">让「做不到」在文档里留痕，而不是嘴上说一句就过去了</td><td class="st"><span class="st-done">已交付</span></td></tr>
+    </table>
+    <div class="ph-gate"><span class="lb">关卡</span><div>每一条「做不到」都有结论：<b>加表 / 换算法 / 砍需求</b>。<span style="color:var(--green);font-weight:600">4 条已改造，覆盖 56/60（93%）</span></div></div>
+  </div>
+
+  <div class="phase current">
+    <div class="ph-head">
+      <div class="ph-num">P3</div>
+      <div class="ph-main">
+        <div class="ph-title">方案设计与评审 <span class="badge b-now">当前阶段</span></div>
+        <div class="ph-goal">目标：把方案写成别人能<b>挑毛病</b>的程度，然后真的拉人来挑。<b>这一步是算法介入的第一个点</b>。</div>
+      </div>
+      <div class="ph-side"><span class="ph-prd">PRD v1.0</span></div>
+    </div>
+    <table class="dlv">
+      <tr><th>产出物</th><th>它解决什么问题</th><th>状态</th></tr>
+      <tr><td class="name">PRD v1.0<span class="sub">完整方案 + 效果指标 + 评测方案 + 拒答规则</span></td><td class="why">评审要有个东西可评。这版冻结后，范围变更要走变更单</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">技术方案<span class="sub">五层架构、四层知识库、检索三阶段、路由策略表</span></td><td class="why">让算法能判断「这方案可行性如何」，而不是听你讲故事</td><td class="st"><span class="st-hold">已有雏形</span></td></tr>
+      <tr><td class="name">评测方案<span class="sub">30 条基线、三层标注、抽检、仲裁</span></td><td class="why">AI 项目最容易糊弄的一环。方案里没有它，验收时必然扯皮</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">安全方案<span class="sub">只读账号、行级权限、字段脱敏、审计日志</span></td><td class="why">B 端项目先过审再谈效果。安全被卡，前面全要重做</td><td class="st"><span class="st-hold">已有雏形</span></td></tr>
+      <tr><td class="name">风险登记册<span class="sub">概率 × 影响，含应对措施与 owner</span></td><td class="why">不是列出风险就算完，每一项都要有「谁负责、什么时候看」</td><td class="st"><span class="st-hold">已有雏形</span></td></tr>
+      <tr><td class="name">里程碑与资源计划<span class="sub">甘特图、人力、依赖</span></td><td class="why">评审时会问「几天做得完、谁做」，答不上来方案就过不了</td><td class="st"><span class="st-done">已交付</span></td></tr>
+      <tr><td class="name">评审纪要<span class="sub">谁参加、结论、action items 与截止时间</span></td><td class="why">证明方案被评审过，不是自己说了算。也是后面「为什么这么定」的唯一证据</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+    </table>
+    <div class="ph-gate"><span class="lb">关卡</span><div>评审通过的标准不是「大家同意」，而是<b>没有人对范围有异议</b>。有人犹豫就当场砍功能。</div></div>
+  </div>
+
+  <div class="phase done">
+    <div class="ph-head">
+      <div class="ph-num">P4</div>
+      <div class="ph-main">
+        <div class="ph-title">环境部署 <span class="badge b-done">已完成</span></div>
+        <div class="ph-goal">目标：把壳搭起来。<b>这一步不产出业务价值，但它是后面所有验证的场地。</b></div>
+      </div>
+      <div class="ph-side"><span class="ph-prd hollow">不涉及 PRD</span></div>
+    </div>
+    <table class="dlv">
+      <tr><th>产出物</th><th>它解决什么问题</th><th>状态</th></tr>
+      <tr><td class="name">部署清单<span class="sub">服务器规格、面板、PG、SQLBot 版本</span></td><td class="why">换人接手或重建环境时，照着这份走，不用靠记忆</td><td class="st"><span class="st-hold">已具备</span></td></tr>
+      <tr><td class="name">环境配置记录<span class="sub">端口、安全入口、账号存放位置</span></td><td class="why">半年后你会忘记 <code>/tencentcloud</code> 是什么；记下来比记性好</td><td class="st"><span class="st-hold">已具备</span></td></tr>
+      <tr><td class="name">部署踩坑记录<span class="sub">卡在哪、怎么解决</span></td><td class="why">这才是交付里最真实的部分，也是下次重装的省时手册</td><td class="st"><span class="st-todo">待补</span></td></tr>
+      <tr><td class="name">环境验收<span class="sub">能打开、能问出第一句话</span></td><td class="why">「装好了」不算验收，「问出一个数」才算</td><td class="st"><span class="st-hold">已具备</span></td></tr>
+    </table>
+    <div class="ph-gate"><span class="lb">关卡</span><div>SQLBot 里<b>能问出一个正确结果</b>，且知道这个数是怎么来的。</div></div>
+  </div>
+
+  <div class="phase todo">
+    <div class="ph-head">
+      <div class="ph-num">P5</div>
+      <div class="ph-main">
+        <div class="ph-title">知识库与链路打通 <span class="badge b-todo">待开始</span></div>
+        <div class="ph-goal">目标：把 P1 的口径表和术语表<b>真正喂进系统</b>，让模型写对 SQL。<b>算法介入的第二个点</b>。</div>
+      </div>
+      <div class="ph-side"><span class="ph-prd">PRD v1.1</span></div>
+    </div>
+    <table class="dlv">
+      <tr><th>产出物</th><th>它解决什么问题</th><th>状态</th></tr>
+      <tr><td class="name">知识库 L1 · 表结构层<span class="sub">6 张表 schema + 字段注释</span></td><td class="why">模型不知道你的库长什么样。不给它，它只能猜字段名</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">知识库 L2 · 指标口径层<span class="sub">22 条，含同义词与使用注意</span></td><td class="why">治「同词不同义」。L2 写得好，准确率能上一个台阶</td><td class="st"><span class="st-hold">素材已备</span></td></tr>
+      <tr><td class="name">知识库 L3 · 业务术语层<span class="sub">42 条，含同义词映射</span></td><td class="why">治「听不懂黑话」。用户说「压着的料」，系统要认出是呆滞料</td><td class="st"><span class="st-hold">素材已备</span></td></tr>
+      <tr><td class="name">知识库 L4 · 历史问答层<span class="sub">留空，等错例积累</span></td><td class="why">这一层是长出来的，不是写出来的。空着比乱填好</td><td class="st"><span class="st-todo">待积累</span></td></tr>
+      <tr><td class="name">提示词模板<span class="sub">角色、约束、输出格式、禁写规则</span></td><td class="why">只读约束、不许 DELETE、字段名必须来自 L1——这些要靠提示词兜底</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">路由策略表<span class="sub">轻量档 / 强档 / 兜底，含判定条件</span></td><td class="why">兜底那一行最容易被漏，却最影响可用性——便宜档答不出要自动重试强档</td><td class="st"><span class="st-todo">待填型号</span></td></tr>
+      <tr><td class="name">联通性测试记录<span class="sub">6 类问题各试 2 条，记录问了什么、答了什么</span></td><td class="why">这是第一次「真的能用」的证据，也是评测集的第一批真实样本</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">PRD v1.1<span class="sub">补边界情况与口径变更</span></td><td class="why">知识库填进去之后，你会发现新的歧义。这些必须回写 PRD</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+    </table>
+    <div class="ph-gate"><span class="lb">关卡</span><div>6 类问题<b>每类至少问出 1 条正确结果</b>。有一类完全问不出，说明该类的知识库还缺东西。</div></div>
+  </div>
+
+  <div class="phase todo">
+    <div class="ph-head">
+      <div class="ph-num">P6</div>
+      <div class="ph-main">
+        <div class="ph-title">评测与迭代闭环 <span class="badge b-todo">待开始</span></div>
+        <div class="ph-goal">目标：拿到<b>第一个实测准确率</b>——大概率不好看，但它是唯一能拿出去讲的数字。<b>算法介入的第三个点</b>。</div>
+      </div>
+      <div class="ph-side"><span class="ph-prd hollow">PRD 小版本</span></div>
+    </div>
+    <table class="dlv">
+      <tr><th>产出物</th><th>它解决什么问题</th><th>状态</th></tr>
+      <tr><td class="name">评测集 v1（30 条）<span class="sub">按 6 类同比例分桶</span></td><td class="why">没有评测集，「准不准」只能靠感觉。30 条是最小可信样本</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">三层标注表<span class="sub">检索召回 / SQL 可执行 / 结果正确</span></td><td class="why">一层错和三层错，修法完全不同。合在一起看只会得出「模型不行」</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">标注手册（1–2 页）<span class="sub">什么算对、边界情况怎么标</span></td><td class="why">标注交给别人做的前提。没有手册，10 个人标出 10 个标准</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">抽检与仲裁规则<span class="sub">10–20% 复核、一致性 &lt;85% 整批退回</span></td><td class="why">回答「你怎么保证标注质量」。这一问几乎必被问到</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">评测执行日志<span class="sub">每条问题：召回什么、生成什么 SQL、返回几行</span></td><td class="why">没有它，错例归因全靠猜。这也是「准确率凭什么信」的证据</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">基线报告<span class="sub">第一个实测准确率 + 分桶明细</span></td><td class="why">项目里第一个能对外讲的数字。必须注明是 30 条小样本</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">错例归因表<span class="sub">知识缺失 / 口径错误 / 检索漏召</span></td><td class="why">不分清这三类，每次迭代都在瞎改；分清之后改一处能涨一片</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">迭代记录<span class="sub">改了什么 → 回归结果涨了还是跌了</span></td><td class="why">证明迭代是有效的，而不是「改了很多但不知道有没有用」</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+    </table>
+    <div class="ph-gate"><span class="lb">关卡</span><div><b>拿到实测数字</b>且错例已归因。没有数字就不算做完评测——「感觉还行」不是结论。</div></div>
+  </div>
+
+  <div class="phase todo">
+    <div class="ph-head">
+      <div class="ph-num">P7</div>
+      <div class="ph-main">
+        <div class="ph-title">加固、演示与交接 <span class="badge b-todo">待开始</span></div>
+        <div class="ph-goal">目标：让<b>别人能用、能接</b>。一期工程的终点不是「我做完了」，是「别人接得走」。</div>
+      </div>
+      <div class="ph-side"><span class="ph-prd hollow">不涉及 PRD</span></div>
+    </div>
+    <table class="dlv">
+      <tr><th>产出物</th><th>它解决什么问题</th><th>状态</th></tr>
+      <tr><td class="name">权限与安全验收记录<span class="sub">越权 5/5 拦截、敏感字段 0 泄露</span></td><td class="why">安全不能靠「我觉得没问题」。要有可复现的验收用例</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">四类日志落地<span class="sub">审计 / 应用 / 模型调用 / 点踩</span></td><td class="why">被质疑「数不对」时唯一能还原现场的东西；也是迭代的真实输入</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">用户试用记录<span class="sub">≥3 人不看说明书独立问出正确结果</span></td><td class="why">「我演示能跑通」和「别人能用」是两件事，只有后者算验收</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">演示脚本 + 二维码<span class="sub">3 分钟讲完的固定动线</span></td><td class="why">演示最怕临场发挥。固定动线能避免「讲到一半发现数据没准备好」</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">交接文档<span class="sub">部署手册、账号清单、运维说明、已知限制</span></td><td class="why">一期工程的标准终点。<b>已知限制尤其重要</b>——写清楚做不到什么，比吹能做多少更专业</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">项目复盘<span class="sub">做对什么、做错什么、下次怎么改</span></td><td class="why">复盘是自己给自己写的，不是给领导看的。写真实的那部分才有用</td><td class="st"><span class="st-todo">待产出</span></td></tr>
+      <tr><td class="name">成果化总结<span class="sub">最后一步才写，且必须能对上证据</span></td><td class="why">先做项目再写成果，顺序反了就会写出自己证明不了的话</td><td class="st"><span class="st-todo">最后做</span></td></tr>
+    </table>
+    <div class="ph-gate"><span class="lb">关卡</span><div><b>有人真的用过</b>（不是你看他操作），且交接文档能让陌生人接走。</div></div>
+  </div>
+</section>
+
+<section id="ongoing">
+  <div class="sec-head">
+    <span class="sec-kicker">不在某个阶段里</span>
+    <div class="sec-title">四样贯穿全程的东西</div>
+    <div class="sec-sub">这四样没有「完成」的那天，但它们是最能区分「做过项目」和「跟过项目」的地方。</div>
+  </div>
+  <div class="grid4">
+    <div class="og"><div class="t"><span class="n">01</span>项目日志 / 周报</div>
+      <p>记录「这周做了什么、卡在哪、下周做什么」。两周后回看，它是你唯一能还原过程的东西。</p></div>
+    <div class="og"><div class="t"><span class="n">02</span>决策记录 ADR</div>
+      <p>每个重要选择的「当时为什么这么定」。半年后被问「为什么不用微调」，翻这一条就够。</p></div>
+    <div class="og"><div class="t"><span class="n">03</span>数字台账</div>
+      <p>所有数字标 <b>实测 / 目标 / 估算 / 待确认</b>。没测过的不写成成果——这条守住，汇报就不会翻车。</p></div>
+    <div class="og"><div class="t"><span class="n">04</span>风险登记册</div>
+      <p>概率 × 影响 × owner × 复查日期。只管登记不管复查的风险表，等于没做。</p></div>
+  </div>
+</section>
+
+<section id="min">
+  <div class="sec-head">
+    <span class="sec-kicker">如果只能做 12 项</span>
+    <div class="sec-title">最小必交集</div>
+    <div class="sec-sub">55 项是一个成熟团队的分工。一个人做 7 天，做不完也不该做完。下面这 12 项缺任何一项，项目都交不出去。</div>
+  </div>
+
+  <div class="grid2">
+    <div class="callout info">
+      <div class="h">① 定义「做什么」的 5 项</div>
+      PRD v1.0 · 问题清单 · 指标口径表 · 业务术语表 · 范围建议（含不做清单）
+    </div>
+    <div class="callout info">
+      <div class="h">② 证明「能跑」的 4 项</div>
+      表结构 + 数据字典 · 评测集 30 条 · 基线报告 · 错例归因表
+    </div>
+    <div class="callout info">
+      <div class="h">③ 证明「安全」的 1 项</div>
+      权限与安全验收记录（越权拦截 + 敏感字段不泄露）
+    </div>
+    <div class="callout info">
+      <div class="h">④ 证明「能接」的 2 项</div>
+      交接文档（含已知限制）· 演示脚本
+    </div>
+  </div>
+
+  <div class="callout dark mt24">
+    <div class="h">最后一句实在话</div>
+    这套清单不是用来「全部做完」的，是用来<b>判断该省哪一项</b>的。真正的专业不是产出多，而是<b>知道哪一项可以不做、以及为什么可以不做</b>——
+    评审时你说「这项我故意没做，因为它服务于二期」，比交上来 55 份半成品强得多。
+  </div>
+</section>
+
+<footer>
+  <div>ChatBI 项目 · 阶段推进与产出物地图 &nbsp;|&nbsp; 状态统计：已交付 18 项 · 已具备未成文 8 项 · 待产出 25 项 · 贯穿 4 项（合计 55）</div>
+  <div>产出物数量按「成熟团队完整流程」计，个人项目请按最小必交集裁。文中所有数字为规划值，非实测成果。</div>
+</footer>
+
+</div>
+</body>
+</html>
